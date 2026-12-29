@@ -11,6 +11,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated {
+            // First of all: macOS is about to ask it which widgets exist.
+            WidgetProcess.restartIfReplaced()
             // Before any link arrives. Creating the controllers is also what
             // clears a state left by a crash.
             _ = AwakeController.shared
@@ -27,7 +29,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated {
             AppLanguage.share()
-            WidgetProcess.restartIfReplaced()
             let atLogin = AppLaunch.isLoginLaunch(NSAppleEventManager.shared().currentAppleEvent)
             if AppLaunch.opensWindow(atLogin: atLogin, menuBarOn: MenuBarSetting.isOn) { MainWindow.show() }
         }

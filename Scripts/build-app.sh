@@ -129,4 +129,4 @@ touch "$APP_DIR"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u "$APP_DIR" >/dev/null 2>&1 || true
 
 echo "==> Done: $APP_DIR"
-echo "    Para instalar: rm -rf /Applications/Nebula.app && cp -R '$APP_DIR' /Applications/"
+echo "    Para instalar: ./Scripts/install.sh"

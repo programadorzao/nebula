@@ -5,6 +5,7 @@ import WidgetKit
 /// doesn't end it: the old version goes on drawing the widgets, with no idea
 /// of anything newer (a language, a setting). So the app ends that process
 /// when the file it came from has been replaced, and macOS starts the new one.
+/// `Scripts/install.sh` does it earlier, which new widgets need: see there.
 enum WidgetProcess {
     /// nil outside the packaged app (`swift run`).
     private static var executable: String? {
@@ -13,7 +14,7 @@ enum WidgetProcess {
 
     static func restartIfReplaced() {
         guard let executable, let replacedAt = replacementDate(of: executable) else { return }
-        Task.detached(priority: .utility) {
+        Task.detached(priority: .userInitiated) {
             let old = outdated(ProcessTable.withPaths(), executable: executable, replacedAt: replacedAt)
             guard !old.isEmpty else { return }
             await end(old)
@@ -34,11 +35,11 @@ enum WidgetProcess {
         processes.filter { $0.path == executable && $0.startedAt < replacedAt }
     }
 
-    /// Asks first; insists with whatever is still there two seconds later.
+    /// Without asking first: it has nothing to save, and macOS keeps it
+    /// suspended, when it wouldn't hear. Returns once they are gone.
     static func end(_ processes: [RunningProcess]) async {
         func running() -> [RunningProcess] { processes.filter { ProcessTable.startDate(of: $0.pid) == $0.startedAt } }
-        running().forEach { kill($0.pid, SIGTERM) }
-        for _ in 0..<20 where !running().isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
         running().forEach { kill($0.pid, SIGKILL) }
+        for _ in 0..<20 where !running().isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
     }
 }

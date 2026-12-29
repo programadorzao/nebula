@@ -48,12 +48,11 @@ há versão pronta para baixar: você compila no seu Mac.
 git clone https://github.com/programadorzao/nebula.git
 cd nebula
 ./Scripts/build-app.sh
-cp -R dist/Nebula.app /Applications/
-open /Applications/Nebula.app
+./Scripts/install.sh
 ```
 
-Para atualizar, feche o Nebula e apague o `/Applications/Nebula.app` antigo
-antes de copiar o novo.
+Para atualizar, rode os mesmos dois scripts de novo. Prefira o `install.sh` a
+copiar o app na mão: senão o macOS pode não perceber os widgets novos.
 
 **Certificado:** o script usa seu certificado *Apple Development*, se houver um.
 Dá para criar com uma conta Apple grátis, no Xcode, em Settings › Accounts ›
