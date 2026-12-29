@@ -1,0 +1,10 @@
+.DS_Store
+.build/
+.swiftpm/
+*.xcodeproj
+dist/
+Nebula.app/
+Assets/AppIcon.iconset/
+
+# Which certificate signs the app on this Mac
+Scripts/signing.local

@@ -1,0 +1,40 @@
+import Foundation
+
+/// A top-level tool area in the sidebar. Nebula started as a single Mac
+/// cleaner; this is the seam for adding sibling tools later (each one its
+/// own `ToolGroup`, sitting next to the others) without having to redesign
+/// navigation again.
+struct ToolGroup: Identifiable {
+    let id: String
+    let title: String
+    let systemImage: String
+    let channels: [Channel]
+}
+
+enum ToolCatalog {
+    /// Every channel except Home belongs to exactly one group. Home stays a
+    /// standalone top-level item (it's the whole app's overview, not one
+    /// tool's). Same names and order as the sections in Início.
+    static let groups: [ToolGroup] = [
+        ToolGroup(
+            id: "space",
+            title: "Liberar espaço",
+            systemImage: "wand.and.sparkles",
+            channels: [.junk, .trash, .large, .duplicates, .apps, .lens, .disks]
+        ),
+        ToolGroup(
+            id: "care",
+            title: "Cuidar do Mac",
+            systemImage: "shield",
+            channels: [.openApps, .protection, .startup, .tuneUp]
+        ),
+        ToolGroup(
+            id: "power",
+            title: "Energia e telas",
+            systemImage: "bolt",
+            channels: [.awake, .powerSchedule, .magicLid]
+        ),
+        // Add the next tool here, e.g.:
+        // ToolGroup(id: "...", title: "...", systemImage: "...", channels: [...]),
+    ]
+}
