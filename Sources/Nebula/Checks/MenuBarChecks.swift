@@ -13,6 +13,28 @@ enum MenuBarChecks {
         quitEvent(t)
         launch(t)
         loginItem(t)
+        await widgetProcess(t)
+    }
+
+    private static func widgetProcess(_ t: CheckRun) async {
+        let path = "/Applications/Nebula.app/Contents/PlugIns/NebulaWidgets.appex/Contents/MacOS/NebulaWidgets"
+        func process(_ pid: pid_t, _ path: String, _ date: Date) -> RunningProcess {
+            RunningProcess(pid: pid, parent: 1, startedAt: date, path: path)
+        }
+        let list = [process(1, path, date(28, 10)), process(2, path, date(28, 15)), process(3, "/x/NebulaWidgets", date(28, 10))]
+        t.equal(WidgetProcess.outdated(list, executable: path, replacedAt: now).map(\.pid), [1],
+                "widgets: só o processo do próprio app, de antes da troca, é encerrado")
+
+        let sleeper = Process()
+        sleeper.executableURL = URL(fileURLWithPath: "/bin/sleep")
+        sleeper.arguments = ["40"]
+        guard (try? sleeper.run()) != nil else { return t.expect(false, "não abriu o processo de teste") }
+        let mine = ProcessTable.withPaths().filter { $0.pid == sleeper.processIdentifier }
+        let old = WidgetProcess.outdated(mine, executable: "/bin/sleep", replacedAt: Date().addingTimeInterval(1))
+        t.equal(old.count, 1, "widgets: reconhece um processo de verdade pelo caminho")
+        await WidgetProcess.end(old)
+        t.expect(ProcessTable.startDate(of: sleeper.processIdentifier) == nil, "widgets: o processo antigo é encerrado")
+        if sleeper.isRunning { sleeper.terminate() }
     }
 
     private static let calendar: Calendar = {

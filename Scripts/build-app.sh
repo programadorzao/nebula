@@ -47,6 +47,11 @@ xcrun swiftc -parse-as-library -application-extension -swift-version 5 $OPT \
     "$ROOT_DIR/Sources/Nebula/Models/LockMode.swift" \
     -o "$APPEX_DIR/Contents/MacOS/NebulaWidgets"
 cp "$ROOT_DIR/Widgets/Info.plist" "$APPEX_DIR/Contents/Info.plist"
+# A number of its own for every build: macOS remembers widgets by version.
+BUILD_NUMBER="$(date +%Y%m%d%H%M)"
+for plist in "$APP_DIR/Contents/Info.plist" "$APPEX_DIR/Contents/Info.plist"; do
+    /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$plist"
+done
 
 echo "==> Code signing"
 # Ad-hoc signing ("-") hashes the binary itself into the signature, so every

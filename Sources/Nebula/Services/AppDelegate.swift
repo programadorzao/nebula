@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated {
             AppLanguage.share()
+            WidgetProcess.restartIfReplaced()
             let atLogin = AppLaunch.isLoginLaunch(NSAppleEventManager.shared().currentAppleEvent)
             if AppLaunch.opensWindow(atLogin: atLogin, menuBarOn: MenuBarSetting.isOn) { MainWindow.show() }
         }
