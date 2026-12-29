@@ -1,7 +1,7 @@
 import Foundation
 
 enum Channel: String, CaseIterable, Identifiable {
-    case home, junk, large, duplicates, startup, lens, disks, trash, apps, tuneUp, protection, openApps, awake, powerSchedule, magicLid, settings
+    case home, junk, large, duplicates, startup, lens, disks, trash, apps, tuneUp, protection, openApps, awake, powerSchedule, magicLid, audio, settings
 
     var id: String { rawValue }
 
@@ -22,6 +22,7 @@ enum Channel: String, CaseIterable, Identifiable {
         case .powerSchedule: return L("Agendamento")
         case .awake: return L("Manter acordado")
         case .magicLid: return L("Tampa mágica")
+        case .audio: return L("Áudio")
         case .settings: return L("Configurações")
         }
     }
@@ -43,6 +44,7 @@ enum Channel: String, CaseIterable, Identifiable {
         case .powerSchedule: return "bolt.badge.clock"
         case .awake: return "cup.and.heat.waves"
         case .magicLid: return "macbook"
+        case .audio: return "headphones"
         case .settings: return "slider.horizontal.3"
         }
     }

@@ -170,6 +170,7 @@ struct ContentView: View {
         case .powerSchedule: PowerScheduleView()
         case .awake: AwakeView()
         case .magicLid: MagicLidView()
+        case .audio: AudioView()
         case .settings: SettingsView()
         case nil: ComingSoonView(title: "Nebula", message: L("Escolha um canal na barra lateral."))
         }

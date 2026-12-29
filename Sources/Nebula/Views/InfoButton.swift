@@ -146,7 +146,7 @@ extension InfoText {
     ) }
 }
 
-// MARK: - Tampa mágica e Apps abertos
+// MARK: - Tampa mágica, Apps abertos e Áudio
 
 extension InfoText {
     static var magicLid: InfoText { InfoText(
@@ -199,10 +199,42 @@ extension InfoText {
         items: [(L("Do macOS"), L("as peças do próprio sistema não aparecem."))]
     ) }
 
+    static var audio: InfoText { InfoText(
+        title: L("Áudio"),
+        intro: L("Quando um fone Bluetooth conecta, o macOS costuma passar o som e o microfone para ele. Aqui você escolhe o que usar, e o Nebula troca de volta."),
+        items: [
+            (L("Por que não usar o microfone do fone"), L("com ele ligado, o fone entra em modo de ligação: sua voz sai abafada e o som que você ouve também piora.")),
+            (L("Teams, Zoom e Meet"), L("se o app tiver um microfone próprio escolhido, vale o dele. Escolha lá o padrão do sistema.")),
+            (L("Nebula aberto"), L("só funciona com ele aberto, nem que seja só na barra de menus. Nas Configurações dá para abrir junto com o Mac.")),
+        ]
+    ) }
+
+    static var pinnedMic: InfoText { InfoText(
+        title: L("Microfone"),
+        intro: L("Fixo, o Nebula usa o primeiro da lista que estiver conectado. Se ele sair, passa para o próximo, e volta quando ele reaparecer."),
+        items: [
+            (L("Preferir"), L("põe em primeiro lugar.")),
+            (L("Só desta vez"), L("usa outro agora, sem mudar a lista. Acaba quando ele desconecta ou quando você toca em Voltar ao fixo.")),
+            (L("Nos Ajustes do macOS"), L("trocar por lá não segura enquanto estiver fixo. Troque por aqui ou pela barra de menus.")),
+            (L("Tampa fechada"), L("o microfone do MacBook não funciona, então vale o próximo da lista.")),
+            (L("Virtuais"), L("criados por apps como o Teams. Só são usados se você puser em primeiro.")),
+        ]
+    ) }
+
+    static var pinnedOutput: InfoText { InfoText(
+        title: L("Saída de som"),
+        intro: L("Onde você ouve. É separada do microfone: dá para ouvir no fone e falar pelo Mac."),
+        items: [
+            (L("Automático"), L("o som vai para o fone quando ele conecta. É o melhor para a maioria.")),
+            (L("Fixo"), L("fica sempre no primeiro da lista que estiver conectado. Para o fone ter a vez dele, deixe em primeiro.")),
+        ]
+    ) }
+
     /// For `--render infoPopups`.
     static var all: [InfoText] { [
         .awake(hasBattery: true), .duration, .untilDone, .screens, .lowBattery,
         .schedule, .week, .rules(fileVaultOn: true), .skips, .inSystem, .magicLid, .lidAngle,
         .openApps, .closingApps, .heavyProcesses, .backgroundApps,
+        .audio, .pinnedMic, .pinnedOutput,
     ] }
 }

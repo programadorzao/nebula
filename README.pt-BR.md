@@ -30,6 +30,8 @@ Configurações.
   terminar; só a tela externa
 - **Agendamento**: ligar, dormir e desligar, com pausas e feriados
 - **Tampa mágica**: com uma segunda tela, abaixar a tampa apaga a do Mac
+- **Áudio**: mantém seu microfone e sua saída de som quando um fone Bluetooth
+  conecta, com plano B
 - **Bloqueios**: teclado, mouse e tela, para limpar o Mac
 
 Também há widgets, um painel na barra de menus e a opção de abrir ao iniciar o Mac.

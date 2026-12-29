@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Before any link arrives. Creating the controllers is also what
             // clears a state left by a crash.
             _ = AwakeController.shared
+            _ = AudioController.shared
             let center = ProtectionCenter.shared
             center.prepareWidgetLinks()
             // The lock's own panel is outside every SwiftUI window.

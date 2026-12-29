@@ -63,6 +63,7 @@ struct HomeView: View {
     @ObservedObject private var junk = JunkStore.shared
     @ObservedObject private var awake = AwakeController.shared
     @ObservedObject private var magicLid = MagicLidController.shared
+    @ObservedObject private var audio = AudioController.shared
     @ObservedObject private var protection = ProtectionCenter.shared
     let navigate: (Channel) -> Void
 
@@ -186,7 +187,7 @@ struct HomeView: View {
         .buttonStyle(CardButtonStyle(padding: 18))
     }
 
-    /// One row for each channel of "Energia e telas".
+    /// One row for each channel of "Energia, telas e som".
     private var energyCard: some View {
         // Every minute, so "próximo" never shows an event already past.
         TimelineView(.everyMinute) { context in
@@ -198,6 +199,9 @@ struct HomeView: View {
                     SharedStore.upcomingEvents(from: SharedStore.appliedRules(), skipping: SharedStore.appliedSkips(), after: context.date).first, now: context.date))
                 Divider()
                 energyRow(.magicLid, isOn: magicLid.isOn, detail: magicLid.isOn ? L("Ligada") : L("Desligada"))
+                Divider()
+                energyRow(.audio, isOn: audio.pin(.mic).isOn || audio.pin(.output).isOn,
+                          detail: L("Microfone: \(audio.snapshot.device(.mic)?.name ?? L("nenhum"))"))
             }
             .frame(maxHeight: .infinity)
         }

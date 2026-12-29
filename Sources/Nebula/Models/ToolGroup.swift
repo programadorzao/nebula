@@ -30,9 +30,9 @@ enum ToolCatalog {
         ),
         ToolGroup(
             id: "power",
-            title: L("Energia e telas"),
+            title: L("Energia, telas e som"),
             systemImage: "bolt",
-            channels: [.awake, .powerSchedule, .magicLid]
+            channels: [.awake, .powerSchedule, .magicLid, .audio]
         ),
         // Add the next tool here, e.g.:
         // ToolGroup(id: "...", title: "...", systemImage: "...", channels: [...]),

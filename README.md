@@ -30,6 +30,8 @@ change it in Settings.
   external screen only
 - **Schedule**: turn on, sleep and shut down, with pauses and Brazilian holidays
 - **Magic Lid**: with a second screen, lowering the lid turns off the Mac's own
+- **Audio**: keep your microphone and output when Bluetooth headphones connect, with
+  a plan B
 - **Locks**: keyboard, mouse and screen, to clean the Mac
 
 There are also widgets, a panel in the menu bar and the option to open when the

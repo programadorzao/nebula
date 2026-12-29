@@ -22,6 +22,7 @@ struct MenuBarView: View {
     @EnvironmentObject private var theme: ThemeSettings
     @ObservedObject private var awake = AwakeController.shared
     @ObservedObject private var center = ProtectionCenter.shared
+    @ObservedObject private var audio = AudioController.shared
     @State private var nextEvent: (kind: PowerEventKind, date: Date)?
     @State private var freeBytes: Int64?
 
@@ -31,6 +32,7 @@ struct MenuBarView: View {
         VStack(alignment: .leading, spacing: 10) {
             awakeCard
             if let wake = awake.scheduledWake { scheduledWakeCard(wake) }
+            audioCard
             lockCard
             infoCard
             HStack(spacing: 8) {
@@ -110,6 +112,50 @@ struct MenuBarView: View {
                 Text(L("Mac \(MenuBarStatus.scheduledText(wake.endsAt, now: Date()))")).font(.callout)
                 Spacer(minLength: 0)
                 Button(L("Encerrar")) { awake.endScheduledWake() }.buttonStyle(MenuBarButtonStyle(fills: false))
+            }
+        }
+    }
+
+    // MARK: - Áudio
+
+    private var audioCard: some View {
+        card {
+            Text(L("Áudio")).font(.callout.weight(.semibold))
+            ForEach(AudioSide.allCases) { audioRow($0) }
+        }
+    }
+
+    private func audioRow(_ side: AudioSide) -> some View {
+        let current = audio.snapshot.device(side)
+        let isOn = audio.pin(side).isOn
+        return VStack(alignment: .leading, spacing: 4) {
+            Menu {
+                ForEach(audio.snapshot.devices[side] ?? []) { device in
+                    Toggle(device.name, isOn: Binding(get: { device.uid == current?.uid }, set: { _ in audio.use(device.uid, side) }))
+                }
+                Divider()
+                Toggle(side == .mic ? L("Fixar o microfone") : L("Fixar a saída de som"), isOn: Binding(get: { isOn }, set: { audio.setOn($0, side) }))
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: side == .mic ? "mic" : "speaker.wave.2").frame(width: 18)
+                    Text(current?.name ?? L("nenhum")).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 4)
+                    if isOn { Image(systemName: "pin.fill").font(.caption2) }
+                    Image(systemName: "chevron.up.chevron.down").font(.caption2)
+                }
+                .padding(.horizontal, 6)
+            }
+            .menuIndicator(.hidden)
+            .menuStyle(.button)
+            .buttonStyle(MenuBarButtonStyle())
+            .accessibilityLabel(side == .mic ? L("Microfone") : L("Saída de som"))
+            .accessibilityValue(current?.name ?? L("nenhum"))
+            if audio.once[side] != nil {
+                HStack {
+                    secondary(L("Só desta vez"))
+                    Spacer(minLength: 0)
+                    Button(L("Voltar ao fixo")) { audio.endOnce(side) }.buttonStyle(MenuBarButtonStyle(fills: false))
+                }
             }
         }
     }

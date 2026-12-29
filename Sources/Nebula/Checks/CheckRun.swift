@@ -40,6 +40,7 @@ final class CheckRun {
         ("menubar", MenuBarChecks.run),
         ("awakeextras", AwakeExtrasChecks.run),
         ("openapps", OpenAppsChecks.run),
+        ("audio", AudioChecks.run),
         ("language", LanguageChecks.run),
     ]
 
