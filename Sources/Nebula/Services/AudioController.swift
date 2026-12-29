@@ -1,4 +1,5 @@
 import AppKit
+import WidgetKit
 
 /// "Áudio": keeps the microphone and the output the user chose, putting them
 /// back when macOS moves to a headset that has just connected.
@@ -41,6 +42,16 @@ final class AudioController: ObservableObject {
         }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
+        }
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in
+            DispatchQueue.main.async { MainActor.assumeIsolated { AudioController.shared.answerWidget() } }
+        }, AudioRequest.signal, nil, .deliverImmediately)
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
+            MainActor.assumeIsolated {
+                guard var board = SharedStore.audioBoard() else { return }
+                board.appIsOpen = false
+                Self.share(board)
+            }
         }
         refresh()
     }
@@ -99,6 +110,7 @@ final class AudioController: ObservableObject {
         var pin = pin(side)
         edit(&pin)
         save(pin, side)
+        shareWithWidgets()
         tryAgain(side)
         enforce(side)
     }
@@ -114,6 +126,26 @@ final class AudioController: ObservableObject {
         guard pin != pins[side] else { return }
         pins[side] = pin
         if let data = try? JSONEncoder().encode(pin) { UserDefaults.standard.set(data, forKey: Self.key(side)) }
+    }
+
+    // MARK: - Widgets
+
+    /// A click on a widget is the same as choosing in the menu bar.
+    private func answerWidget() {
+        guard let request = SharedStore.audioRequest() else { return }
+        SharedStore.saveAudioRequest(nil)   // also tells the widget the app is here
+        guard request.isFresh(now: Date()), let side = AudioSide(rawValue: request.side), snapshot.has(request.uid, side) else { return }
+        use(request.uid, side)
+    }
+
+    private func shareWithWidgets() {
+        Self.share(AudioBoard(snapshot: snapshot, pins: pins))
+    }
+
+    private static func share(_ board: AudioBoard) {
+        guard board != SharedStore.audioBoard() else { return }
+        SharedStore.saveAudioBoard(board)
+        for kind in ["nebula.mic", "nebula.output", "nebula.audio"] { WidgetCenter.shared.reloadTimelines(ofKind: kind) }
     }
 
     // MARK: - Watching
@@ -147,6 +179,7 @@ final class AudioController: ObservableObject {
             }
             enforce(side)
         }
+        shareWithWidgets()
         if readAgain { readAgain = false; refresh() }
     }
 

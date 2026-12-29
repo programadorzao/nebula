@@ -1,6 +1,7 @@
 import WidgetKit
 import SwiftUI
 import AppKit
+import AppIntents
 
 // Built by Scripts/build-app.sh with swiftc (not SwiftPM) into
 // Nebula.app/Contents/PlugIns/NebulaWidgets.appex, together with
@@ -9,7 +10,8 @@ import AppKit
 // else (applied power rules, theme color) comes from the App Group via
 // SharedStore. Taps open the app through nebula:// links;
 // the ones that lock or keep awake come from SharedStore.linkURL, which adds
-// the code the app asks for.
+// the code the app asks for. The audio ones use real buttons instead, so
+// switching never brings the app to the front.
 
 // MARK: - Theme (mirrors the app's accent through the App Group)
 
@@ -20,6 +22,9 @@ enum WidgetTheme {
         }
         return Color(red: 0x77 / 255, green: 0x24 / 255, blue: 0xFD / 255)
     }
+
+    /// Readable on white whatever the accent.
+    static var accentText: Color { adjust(accent, hue: 0, brightness: -0.35) }
 
     static var background: LinearGradient {
         LinearGradient(colors: [adjust(accent, hue: 0, brightness: -0.5), adjust(accent, hue: 0, brightness: -0.1)],
@@ -512,6 +517,156 @@ struct AwakeWidget: Widget {
     }
 }
 
+// MARK: - Áudio
+
+/// Runs here, in the widgets' process. The app does the switching.
+struct UseAudioDevice: AppIntent {
+    static let title: LocalizedStringResource = "Switch audio device"
+    static let isDiscoverable = false
+
+    @Parameter(title: "Side") var side: String
+    @Parameter(title: "Device") var uid: String
+
+    init() {}
+    init(_ side: AudioSide, _ uid: String) {
+        self.side = side.rawValue
+        self.uid = uid
+    }
+
+    /// macOS draws the widget again as soon as this returns, so it waits for
+    /// the switch, which takes a moment with Bluetooth.
+    func perform() async throws -> some IntentResult {
+        guard let side = AudioSide(rawValue: side) else { return .result() }
+        SharedStore.saveAudioRequest(AudioRequest(side: side.rawValue, uid: uid, at: Date()))
+        AudioRequest.send()
+        for _ in 0..<20 {
+            try await Task.sleep(for: .milliseconds(100))
+            if SharedStore.audioBoard()?.items(side).first(where: \.inUse)?.id == uid { return .result() }
+        }
+        // Nobody took it: the app isn't running, even if it never said goodbye.
+        if SharedStore.audioRequest() != nil {
+            SharedStore.saveAudioRequest(nil)
+            var board = SharedStore.audioBoard() ?? AudioBoard()
+            board.appIsOpen = false
+            SharedStore.saveAudioBoard(board)
+        }
+        return .result()
+    }
+}
+
+struct AudioEntry: TimelineEntry {
+    let date: Date
+    let board: AudioBoard
+}
+
+struct AudioProvider: TimelineProvider {
+    func placeholder(in context: Context) -> AudioEntry {
+        let mac = AudioDevice(uid: "mac", name: "MacBook", kind: .builtIn), headset = AudioDevice(uid: "bt", name: "Bluetooth", kind: .bluetooth)
+        var snapshot = AudioSnapshot(devices: [.mic: [mac, headset], .output: [headset, mac]])
+        snapshot.current = [.mic: "mac", .output: "bt"]
+        return AudioEntry(date: .now, board: AudioBoard(snapshot: snapshot, pins: [:]))
+    }
+
+    func getSnapshot(in context: Context, completion: @escaping (AudioEntry) -> Void) {
+        completion(context.isPreview ? placeholder(in: context) : read())
+    }
+
+    // The app reloads this whenever a device or a choice changes.
+    func getTimeline(in context: Context, completion: @escaping (Timeline<AudioEntry>) -> Void) {
+        completion(Timeline(entries: [read()], policy: .never))
+    }
+
+    private func read() -> AudioEntry {
+        SharedStore.useSavedLanguage()
+        return AudioEntry(date: .now, board: SharedStore.audioBoard() ?? AudioBoard())
+    }
+}
+
+/// One list, or both side by side.
+struct AudioWidgetView: View {
+    let entry: AudioEntry
+    let sides: [AudioSide]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 14) {
+                ForEach(sides) { column($0) }
+            }
+            if !entry.board.appIsOpen {
+                Text(L("Abra o Nebula para trocar")).font(.caption2.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+        }
+        .foregroundStyle(.white)
+        .containerBackground(for: .widget) { WidgetTheme.background }
+        .widgetURL(URL(string: "nebula://open/audio"))
+    }
+
+    private func column(_ side: AudioSide) -> some View {
+        let items = entry.board.items(side, fitting: entry.board.appIsOpen ? 3 : 2)
+        return VStack(alignment: .leading, spacing: 6) {
+            WidgetHeader(icon: side == .mic ? "mic" : "speaker.wave.2", title: side == .mic ? L("Microfone") : L("Saída de som"))
+            ForEach(items) { item in
+                // Without the app a click just opens it, like the rest of the widget.
+                if item.inUse || !entry.board.appIsOpen {
+                    row(item, side)
+                } else {
+                    Button(intent: UseAudioDevice(side, item.id)) { row(item, side) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(L("Usar \(item.device.name)"))
+                }
+            }
+            if items.isEmpty { Text(L("nenhum")).font(.caption).opacity(0.75) }
+            // Keeps the rows the same size with one or two devices.
+            ForEach(0..<max(0, 3 - items.count), id: \.self) { _ in Color.clear }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private func row(_ item: AudioBoard.Item, _ side: AudioSide) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: item.device.kind.systemImage(side)).font(.system(size: 11, weight: .semibold)).frame(width: 16)
+            Text(item.device.name)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+            Spacer(minLength: 0)
+            if item.pinned { Image(systemName: "pin.fill").font(.system(size: 8)).accessibilityLabel(L("Fixo")) }
+        }
+        .padding(.horizontal, 7)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundStyle(item.inUse ? WidgetTheme.accentText : .white)
+        .background(.white.opacity(item.inUse ? 0.95 : 0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+    }
+}
+
+struct MicWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "nebula.mic", provider: AudioProvider()) { AudioWidgetView(entry: $0, sides: [.mic]) }
+            .configurationDisplayName(L("Microfone"))
+            .description(L("Troque o microfone com um clique."))
+            .supportedFamilies([.systemSmall])
+    }
+}
+
+struct OutputWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "nebula.output", provider: AudioProvider()) { AudioWidgetView(entry: $0, sides: [.output]) }
+            .configurationDisplayName(L("Saída de som"))
+            .description(L("Troque entre o fone e os alto-falantes com um clique."))
+            .supportedFamilies([.systemSmall])
+    }
+}
+
+struct AudioWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "nebula.audio", provider: AudioProvider()) { AudioWidgetView(entry: $0, sides: AudioSide.allCases) }
+            .configurationDisplayName(L("Áudio"))
+            .description(L("Microfone e saída de som lado a lado, para trocar com um clique."))
+            .supportedFamilies([.systemMedium])
+    }
+}
+
 // MARK: - Bundle
 
 @main
@@ -524,5 +679,8 @@ struct NebulaWidgetBundle: WidgetBundle {
         ScheduleWidget()
         LockWidget()
         AwakeWidget()
+        MicWidget()
+        OutputWidget()
+        AudioWidget()
     }
 }

@@ -24,6 +24,8 @@ enum SharedStore {
         static let awakeActive = "awakeActive"
         static let awakeEndsAt = "awakeEndsAt"
         static let linkCode = "linkCode"
+        static let audioBoard = "audioBoard"
+        static let audioRequest = "audioRequest"
         static let accessibilityMissing = "accessibilityMissing"
     }
 
@@ -43,6 +45,24 @@ enum SharedStore {
         // wasn't around to say so.
         if active, let endsAt, endsAt <= Date() { return (false, nil) }
         return (active, endsAt)
+    }
+
+    // MARK: Áudio
+
+    static func saveAudioBoard(_ board: AudioBoard) {
+        if let data = try? JSONEncoder().encode(board) { defaults?.set(data, forKey: Key.audioBoard) }
+    }
+
+    static func audioBoard() -> AudioBoard? {
+        defaults?.data(forKey: Key.audioBoard).flatMap { try? JSONDecoder().decode(AudioBoard.self, from: $0) }
+    }
+
+    static func saveAudioRequest(_ request: AudioRequest?) {
+        defaults?.set(request.flatMap { try? JSONEncoder().encode($0) }, forKey: Key.audioRequest)
+    }
+
+    static func audioRequest() -> AudioRequest? {
+        defaults?.data(forKey: Key.audioRequest).flatMap { try? JSONDecoder().decode(AudioRequest.self, from: $0) }
     }
 
     // MARK: Links nebula://

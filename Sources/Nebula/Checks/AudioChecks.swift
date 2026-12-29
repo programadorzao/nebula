@@ -7,6 +7,7 @@ enum AudioChecks {
         targets(t)
         editing(t)
         patience(t)
+        widgets(t)
         hardware(t)
     }
 
@@ -75,6 +76,25 @@ enum AudioChecks {
         let tries = (0..<20).filter { patience.allows(at: start.addingTimeInterval(Double($0) * 0.5)) }.count
         t.equal(tries, AudioPatience.tries, "para de insistir contra outro programa")
         t.expect(patience.allows(at: start.addingTimeInterval(60)), "um minuto depois pode tentar de novo")
+    }
+
+    private static func widgets(_ t: CheckRun) {
+        let fixed = pin([mac, headset, teams])
+        let snapshot = AudioSnapshot(devices: [.mic: [teams, headset, mac]], current: [.mic: "fone"])
+        let board = AudioBoard(snapshot: snapshot, pins: [.mic: fixed])
+        t.equal(board.items(.mic).map(\.id), ["mac", "fone", "teams"], "widget na ordem da lista")
+        t.equal(board.items(.mic).filter(\.inUse).map(\.id), ["fone"], "widget marca o que está em uso")
+        t.equal(board.items(.mic).filter(\.pinned).map(\.id), ["mac"], "widget marca o fixo, mesmo com outro em uso")
+        t.equal(board.items(.output), [], "sem saída, lista vazia")
+        t.equal(AudioBoard(snapshot: snapshot, pins: [:]).items(.mic).filter(\.pinned).count, 0, "no automático nenhum é fixo")
+        t.equal(board.items(.mic, fitting: 1).map(\.id), ["fone"], "o que está em uso sempre cabe")
+        t.equal(board.items(.mic, fitting: 2).map(\.id), ["mac", "fone"], "e não tira ninguém do lugar à toa")
+        let saved = (try? JSONEncoder().encode(board)).flatMap { try? JSONDecoder().decode(AudioBoard.self, from: $0) }
+        t.equal(saved, board, "o widget lê o que o app escreveu")
+
+        let now = Date()
+        t.expect(AudioRequest(side: "mic", uid: "mac", at: now.addingTimeInterval(-1)).isFresh(now: now), "clique de agora vale")
+        t.expect(!AudioRequest(side: "mic", uid: "mac", at: now.addingTimeInterval(-60)).isFresh(now: now), "clique antigo não troca o som ao abrir o app")
     }
 
     private static func hardware(_ t: CheckRun) {

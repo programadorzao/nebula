@@ -959,7 +959,14 @@ let englishTexts: [String: String] = [
     // HomeView.swift and MenuBarView.swift, audio
     "Microfone: {}": "Microphone: {}",
     "nenhum": "none",
+    // NebulaWidgets.swift, audio
+    "Abra o Nebula para trocar": "Open Nebula to switch",
+    "Usar {}": "Use {}",
+    "Troque o microfone com um clique.": "Switch the microphone with one click.",
+    "Troque entre o fone e os alto-falantes com um clique.": "Switch between headphones and speakers with one click.",
+    "Microfone e saída de som lado a lado, para trocar com um clique.": "Microphone and sound output side by side, to switch with one click.",
     // InfoButton.swift, audio
+    "há um do microfone, um da saída e um com os dois. Clique num aparelho para trocar.": "there is one for the microphone, one for the output and one with both. Click a device to switch.",
     "Quando um fone Bluetooth conecta, o macOS costuma passar o som e o microfone para ele. Aqui você escolhe o que usar, e o Nebula troca de volta.": "When Bluetooth headphones connect, macOS usually moves the sound and the microphone to them. Here you choose what to use, and Nebula changes it back.",
     "Por que não usar o microfone do fone": "Why not use the headphones' microphone",
     "com ele ligado, o fone entra em modo de ligação: sua voz sai abafada e o som que você ouve também piora.": "when it is on, the headphones go into call mode: your voice sounds muffled and what you hear gets worse too.",

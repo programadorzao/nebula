@@ -36,17 +36,36 @@ if [ "$CONFIG" = "release" ]; then OPT="-O"; else OPT="-Onone"; fi
 # entry point (what Xcode sets for every extension target), not the
 # Swift-generated main — otherwise ExtensionFoundation's ExtensionMain is
 # never set up and the widget traps at launch.
-xcrun swiftc -parse-as-library -application-extension -swift-version 5 $OPT \
+# The buttons in the widgets are App Intents, and macOS only finds those
+# through a description that Xcode makes from what the compiler extracts here.
+INTENTS_DIR="$(mktemp -d)"
+echo '["AppIntent"]' > "$INTENTS_DIR/protocols.json"
+WIDGET_TARGET="$(uname -m)-apple-macos26.0"
+xcrun swiftc -parse-as-library -application-extension -swift-version 5 $OPT -wmo -module-name NebulaWidgets \
+    -emit-const-values-path "$INTENTS_DIR/widgets.swiftconstvalues" \
+    -Xfrontend -const-gather-protocols-file -Xfrontend "$INTENTS_DIR/protocols.json" \
     -Xlinker -e -Xlinker _NSExtensionMain \
-    -target "$(uname -m)-apple-macos26.0" -sdk "$(xcrun --show-sdk-path)" \
+    -target "$WIDGET_TARGET" -sdk "$(xcrun --show-sdk-path)" \
     "$ROOT_DIR/Widgets/NebulaWidgets.swift" \
     "$ROOT_DIR"/Sources/Nebula/Language/*.swift \
     "$ROOT_DIR/Sources/Nebula/Support/SharedStore.swift" \
     "$ROOT_DIR/Sources/Nebula/Support/DiskSpace.swift" \
     "$ROOT_DIR/Sources/Nebula/Models/PowerSchedule.swift" \
     "$ROOT_DIR/Sources/Nebula/Models/LockMode.swift" \
+    "$ROOT_DIR/Sources/Nebula/Models/AudioPin.swift" \
+    "$ROOT_DIR/Sources/Nebula/Models/AudioBoard.swift" \
     -o "$APPEX_DIR/Contents/MacOS/NebulaWidgets"
 cp "$ROOT_DIR/Widgets/Info.plist" "$APPEX_DIR/Contents/Info.plist"
+echo "$ROOT_DIR/Widgets/NebulaWidgets.swift" > "$INTENTS_DIR/sources.txt"
+echo "$INTENTS_DIR/widgets.swiftconstvalues" > "$INTENTS_DIR/values.txt"
+mkdir -p "$APPEX_DIR/Contents/Resources"
+xcrun appintentsmetadataprocessor --output "$APPEX_DIR/Contents/Resources" --module-name NebulaWidgets \
+    --toolchain-dir "$(dirname "$(dirname "$(dirname "$(xcrun --find swiftc)")")")" --sdk-root "$(xcrun --show-sdk-path)" \
+    --xcode-version "$(xcodebuild -version | awk '/Build version/ { print $3 }')" --platform-family macOS \
+    --deployment-target 26.0 --target-triple "$WIDGET_TARGET" --force --quiet-warnings \
+    --source-file-list "$INTENTS_DIR/sources.txt" --swift-const-vals-list "$INTENTS_DIR/values.txt" 2> "$INTENTS_DIR/log" \
+    || { cat "$INTENTS_DIR/log"; exit 1; }
+rm -rf "$INTENTS_DIR"
 # A number of its own for every build: macOS remembers widgets by version.
 BUILD_NUMBER="$(date +%Y%m%d%H%M)"
 for plist in "$APP_DIR/Contents/Info.plist" "$APPEX_DIR/Contents/Info.plist"; do

@@ -206,6 +206,7 @@ extension InfoText {
             (L("Por que não usar o microfone do fone"), L("com ele ligado, o fone entra em modo de ligação: sua voz sai abafada e o som que você ouve também piora.")),
             (L("Teams, Zoom e Meet"), L("se o app tiver um microfone próprio escolhido, vale o dele. Escolha lá o padrão do sistema.")),
             (L("Nebula aberto"), L("só funciona com ele aberto, nem que seja só na barra de menus. Nas Configurações dá para abrir junto com o Mac.")),
+            ("Widgets", L("há um do microfone, um da saída e um com os dois. Clique num aparelho para trocar.")),
         ]
     ) }
 
