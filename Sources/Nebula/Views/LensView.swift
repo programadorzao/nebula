@@ -183,7 +183,9 @@ struct LensView: View {
                 ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
-            .frame(width: 160)
+            .labelsHidden()
+            .fixedSize()
+            .id(Language.current) // keeps the old width otherwise
         }
         .toolbarColorScheme(mode == .discover ? .dark : nil, for: .windowToolbar)
         .confirmationDialog(

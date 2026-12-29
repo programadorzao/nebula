@@ -38,7 +38,11 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
-                    .frame(maxWidth: 360)
+                    // It never gets narrower than its texts: a smaller frame
+                    // makes it stick out on both sides of the card.
+                    .fixedSize()
+                    // Made again in another language: it keeps the old width.
+                    .id(Language.current)
                 }
 
                 section(L("Vidro no fundo principal")) {
