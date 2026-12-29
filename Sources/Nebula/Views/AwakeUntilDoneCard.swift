@@ -17,28 +17,28 @@ struct AwakeUntilDoneCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                SectionTitle("Até algo terminar", info: .untilDone)
+                SectionTitle(L("Até algo terminar"), info: .untilDone)
                 Spacer()
                 if isLoading { ProgressView().controlSize(.small) }
-                Button("Atualizar", systemImage: "arrow.clockwise") { Task { await reload() } }
+                Button(L("Atualizar"), systemImage: "arrow.clockwise") { Task { await reload() } }
                     .buttonStyle(.bordered)
                     .disabled(isLoading)
             }
-            TextField("Buscar app ou comando", text: $search)
+            TextField(L("Buscar app ou comando"), text: $search)
                 .textFieldStyle(.roundedBorder)
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     if !shownCommands.isEmpty {
-                        sectionTitle("Comandos em andamento")
+                        sectionTitle(L("Comandos em andamento"))
                         ForEach(shownCommands) { row($0, icon: nil) }
                     }
                     if !shownApps.isEmpty {
-                        sectionTitle("Apps abertos")
+                        sectionTitle(L("Apps abertos"))
                         ForEach(shownApps) { row($0.candidate, icon: $0.icon) }
                     }
                     if shownCommands.isEmpty && shownApps.isEmpty && !isLoading {
-                        Text(search.isEmpty ? "Nada em andamento agora." : "Nada encontrado para \"\(search)\".")
+                        Text(search.isEmpty ? L("Nada em andamento agora.") : L("Nada encontrado para \"\(search)\"."))
                             .font(.callout)
                             .foregroundStyle(.secondary)
                     }
@@ -81,9 +81,9 @@ struct AwakeUntilDoneCard: View {
             }
             Spacer()
             if waiting {
-                Button("Parar de esperar") { awake.stop() }.buttonStyle(.bordered)
+                Button(L("Parar de esperar")) { awake.stop() }.buttonStyle(.bordered)
             } else {
-                Button(candidate.process.isApp ? "Esperar fechar" : "Esperar terminar") {
+                Button(candidate.process.isApp ? L("Esperar fechar") : L("Esperar terminar")) {
                     awake.start(untilDone: candidate.process, maxMinutes: maxHours == 0 ? nil : maxHours * 60)
                 }
                 .buttonStyle(.bordered)
@@ -99,17 +99,17 @@ struct AwakeUntilDoneCard: View {
     private var options: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Text("Tempo máximo")
+                Text(L("Tempo máximo"))
                 Picker("", selection: $maxHours) {
-                    Text("sem máximo").tag(0)
-                    ForEach([1, 2, 4, 8, 12, 24], id: \.self) { Text("no máximo \($0) h").tag($0) }
+                    Text(L("sem máximo")).tag(0)
+                    ForEach([1, 2, 4, 8, 12, 24], id: \.self) { Text(L("no máximo \($0) h")).tag($0) }
                 }
                 .labelsHidden()
                 .fixedSize()
                 .disabled(awake.process != nil)
-                .help(awake.process == nil ? "Vale para a próxima espera." : "Escolha antes de começar a esperar.")
+                .help(awake.process == nil ? L("Vale para a próxima espera.") : L("Escolha antes de começar a esperar."))
                 Spacer()
-                Text("E depois")
+                Text(L("E depois"))
                 Picker("", selection: $awake.afterProcess) {
                     ForEach(AwakeAfter.allCases) { Text($0.title).tag($0) }
                 }
@@ -117,14 +117,14 @@ struct AwakeUntilDoneCard: View {
                 .fixedSize()
             }
             HStack(spacing: 10) {
-                Text("Avisar com uma notificação do macOS")
+                Text(L("Avisar com uma notificação do macOS"))
                 Spacer()
                 Toggle("", isOn: Binding(get: { awake.notifiesWhenDone }, set: { awake.setNotifiesWhenDone($0) }))
                     .labelsHidden()
                     .toggleStyle(.switch)
             }
             if awake.notificationsDenied {
-                Text("O macOS não permitiu. Libere o Nebula em Ajustes do Sistema, Notificações, e ligue aqui de novo.")
+                Text(L("O macOS não permitiu. Libere o Nebula em Ajustes do Sistema, Notificações, e ligue aqui de novo."))
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
@@ -140,8 +140,8 @@ struct AwakeUntilDoneCard: View {
     private var afterText: String? {
         switch awake.afterProcess {
         case .nothing: return nil
-        case .screensOff: return "As telas só apagam se terminar mesmo, não quando o tempo máximo acaba."
-        case .sleep: return "Antes de dormir, aparece uma contagem de 60 segundos que dá para cancelar. Se o tempo máximo acabar antes, o Mac não é posto para dormir."
+        case .screensOff: return L("As telas só apagam se terminar mesmo, não quando o tempo máximo acaba.")
+        case .sleep: return L("Antes de dormir, aparece uma contagem de 60 segundos que dá para cancelar. Se o tempo máximo acabar antes, o Mac não é posto para dormir.")
         }
     }
 

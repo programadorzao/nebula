@@ -168,9 +168,9 @@ final class PowerScheduleManager: ObservableObject {
         let time = parts.first ?? ""
         let days: String
         switch (parts.count > 1 ? parts[1] : "").lowercased() {
-        case let s where s.contains("weekdays"): days = "dias úteis"
-        case let s where s.contains("weekends"): days = "fim de semana"
-        case let s where s.contains("every day"): days = "todos os dias"
+        case let s where s.contains("weekdays"): days = L("dias úteis")
+        case let s where s.contains("weekends"): days = L("fim de semana")
+        case let s where s.contains("every day"): days = L("todos os dias")
         case let s: days = s
         }
         return (time, days)
@@ -261,7 +261,7 @@ final class PowerScheduleManager: ObservableObject {
                 // -128: the user closed the password dialog. Nothing ran.
                 guard !result.output.contains("(-128)") else { return }
                 let text = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
-                lastError = text.isEmpty ? "O comando terminou com erro \(result.exitCode)." : text
+                lastError = text.isEmpty ? L("O comando terminou com erro \(result.exitCode).") : text
                 return
             }
 
@@ -269,7 +269,7 @@ final class PowerScheduleManager: ObservableObject {
             let next = SharedStore.upcomingEvents(from: active, skipping: skips).first
             let expectsEvents = next.map { $0.date < today.adding(days: PowerScripts.eventHorizon).date } ?? false
             if expectsEvents && nebulaEvents.isEmpty {
-                lastError = "O serviço foi instalado, mas nenhum evento apareceu no sistema."
+                lastError = L("O serviço foi instalado, mas nenhum evento apareceu no sistema.")
                 return
             }
 
@@ -281,8 +281,8 @@ final class PowerScheduleManager: ObservableObject {
             WidgetCenter.shared.reloadAllTimelines()
             onSuccess()
             lastSuccess = active.isEmpty
-                ? "Agendamento removido."
-                : "Salvo. O Mac renova o agendamento sozinho, todo dia e quando liga."
+                ? L("Agendamento removido.")
+                : L("Salvo. O Mac renova o agendamento sozinho, todo dia e quando liga.")
         }
     }
 }

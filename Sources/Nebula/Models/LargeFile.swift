@@ -57,13 +57,13 @@ enum FileKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .image: return "Imagem"
-        case .video: return "Vídeo"
-        case .audio: return "Áudio"
-        case .archive: return "Arquivo compactado"
-        case .document: return "Documento"
-        case .package: return "App ou pacote"
-        case .other: return "Outro"
+        case .image: return L("Imagem")
+        case .video: return L("Vídeo")
+        case .audio: return L("Áudio")
+        case .archive: return L("Arquivo compactado")
+        case .document: return L("Documento")
+        case .package: return L("App ou pacote")
+        case .other: return L("Outro")
         }
     }
 
@@ -84,10 +84,10 @@ enum LargeFileAgeFilter: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .any: return "Qualquer idade"
-        case .threeMonths: return "90 dias sem uso"
-        case .sixMonths: return "6 meses sem uso"
-        case .oneYear: return "1 ano sem uso"
+        case .any: return L("Qualquer idade")
+        case .threeMonths: return L("90 dias sem uso")
+        case .sixMonths: return L("6 meses sem uso")
+        case .oneYear: return L("1 ano sem uso")
         }
     }
 

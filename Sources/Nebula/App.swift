@@ -18,6 +18,7 @@ struct NebulaMain: App {
             ContentView()
                 .frame(minWidth: 900, minHeight: 600)
                 .environmentObject(themeSettings)
+                .environment(\.locale, Language.current.locale)
                 .tint(themeSettings.accentColor)
                 .preferredColorScheme(themeSettings.colorSchemeOption.colorScheme)
                 .transparentTitlebar() // no separate black title bar — content runs full-height behind it
@@ -30,7 +31,7 @@ struct NebulaMain: App {
         .commands { MainWindowCommands() }
 
         MenuBarExtra(isInserted: menuBarItemShown) {
-            MenuBarView().environmentObject(themeSettings)
+            MenuBarView().environmentObject(themeSettings).environment(\.locale, Language.current.locale)
         } label: {
             MenuBarLabel()
         }

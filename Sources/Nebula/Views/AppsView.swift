@@ -99,7 +99,7 @@ final class AppsViewModel: ObservableObject {
             if !isRunning(app) { return true }
             try? await Task.sleep(for: .milliseconds(250))
         }
-        problem = Problem(message: "\(app.name) continua aberto. Veja se ele está perguntando algo, feche e tente de novo.")
+        problem = Problem(message: L("\(app.name) continua aberto. Veja se ele está perguntando algo, feche e tente de novo."))
         return false
     }
 
@@ -122,14 +122,14 @@ final class AppsViewModel: ObservableObject {
 
     private func remove(_ app: InstalledApp) async {
         if isRunning(app) {
-            problem = Problem(message: "\(app.name) foi aberto de novo. Feche antes de remover.")
+            problem = Problem(message: L("\(app.name) foi aberto de novo. Feche antes de remover."))
             return
         }
         // Already dragged to the Trash by hand: only the leftovers remain,
         // unless it was just moved to another folder and still uses them.
         let isGone = selectedAppIsGone
         if isGone, let id = app.bundleIdentifier, await scanner.isStillInstalled(id) {
-            problem = Problem(message: "\(app.name) mudou de lugar e continua instalado. Nada foi removido.")
+            problem = Problem(message: L("\(app.name) mudou de lugar e continua instalado. Nada foi removido."))
             return
         }
 
@@ -205,7 +205,7 @@ struct AppsView: View {
             if model.isLoadingApps {
                 VStack(spacing: 14) {
                     ScanningOrbView(size: 64)
-                    Text("Procurando apps instalados…")
+                    Text(L("Procurando apps instalados…"))
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -228,7 +228,7 @@ struct AppsView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .channelToolbar(title: "Desinstalador")
+        .channelToolbar(title: L("Desinstalador"))
         .task { await model.loadApps() }
     }
 
@@ -237,7 +237,7 @@ struct AppsView: View {
     @ViewBuilder
     private var appsList: some View {
         if model.apps.isEmpty {
-            ContentUnavailableView("Nenhum app encontrado", systemImage: "questionmark.app")
+            ContentUnavailableView(L("Nenhum app encontrado"), systemImage: "questionmark.app")
         } else {
             // No native `selection:` binding — same reasoning as the main
             // sidebar (ContentView.sidebarRow): macOS always draws a List's
@@ -253,7 +253,7 @@ struct AppsView: View {
                         AppIconView(url: app.url, size: 30)
                         VStack(alignment: .leading, spacing: 1) {
                             Text(app.name).font(.callout)
-                            Text(app.aliasTarget != nil ? "Atalho" : app.bundleIdentifier ?? "Identificador desconhecido")
+                            Text(app.aliasTarget != nil ? L("Atalho") : app.bundleIdentifier ?? L("Identificador desconhecido"))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -295,13 +295,13 @@ struct AppsView: View {
                     .font(.callout)
                     .fixedSize(horizontal: false, vertical: true)
                 if let url = problem.appURL {
-                    Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
+                    Button(L("Mostrar no Finder")) { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                 }
             }
             Spacer(minLength: 0)
             Button { model.problem = nil } label: { Image(systemName: "xmark") }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Fechar aviso")
+                .accessibilityLabel(L("Fechar aviso"))
         }
         .nebulaCard(padding: 12)
         .padding(12)
@@ -310,8 +310,8 @@ struct AppsView: View {
     // MARK: - Empty detail state
 
     private var emptyDetail: some View {
-        EmptyState(systemImage: "square.grid.2x2", title: "Escolha um app",
-                   message: "Veja tudo que o app espalhou pelo Mac antes de remover.")
+        EmptyState(systemImage: "square.grid.2x2", title: L("Escolha um app"),
+                   message: L("Veja tudo que o app espalhou pelo Mac antes de remover."))
     }
 
     // MARK: - Detail (selected app)
@@ -331,10 +331,10 @@ struct AppsView: View {
                     if model.isUninstalling || model.isClosingApp {
                         HStack(spacing: 6) {
                             ProgressView().controlSize(.small)
-                            Text(model.isClosingApp ? "Fechando…" : "Removendo…")
+                            Text(model.isClosingApp ? L("Fechando…") : L("Removendo…"))
                         }
                     } else {
-                        Text("Remover")
+                        Text(L("Remover"))
                     }
                 }
                 .buttonStyle(.glassProminent)
@@ -348,7 +348,7 @@ struct AppsView: View {
                 VStack(spacing: 10) {
                     Image(systemName: app.aliasTarget == nil ? "lock.fill" : "arrowshape.turn.up.right.fill")
                         .font(.system(size: 36)).foregroundStyle(.secondary)
-                    Text("Não dá para remover por aqui").font(.headline)
+                    Text(L("Não dá para remover por aqui")).font(.headline)
                     Text(protection.explanation)
                         .font(.callout).foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -358,15 +358,15 @@ struct AppsView: View {
             } else if model.isLoadingLeftovers {
                 VStack(spacing: 14) {
                     ScanningOrbView(size: 56)
-                    Text("Procurando sobras pelo Mac…").font(.callout).foregroundStyle(.secondary)
+                    Text(L("Procurando sobras pelo Mac…")).font(.callout).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 if model.leftovers.isEmpty {
                     VStack(spacing: 10) {
                         Image(systemName: "checkmark.seal.fill").font(.system(size: 36)).foregroundStyle(.green)
-                        Text("Nenhuma sobra encontrada").font(.headline)
-                        Text("Esse app não deixou caches, preferências ou logs identificáveis.")
+                        Text(L("Nenhuma sobra encontrada")).font(.headline)
+                        Text(L("Esse app não deixou caches, preferências ou logs identificáveis."))
                             .font(.callout).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -375,10 +375,10 @@ struct AppsView: View {
                 }
                 if !model.unreadableFolders.isEmpty {
                     HStack {
-                        Text("Sem permissão para olhar em: \(model.unreadableFolders.joined(separator: ", ")). \(SystemSettings.fullDiskAccessSteps)")
+                        Text(L("Sem permissão para olhar em: \(model.unreadableFolders.joined(separator: ", ")). \(SystemSettings.fullDiskAccessSteps)"))
                             .font(.caption).foregroundStyle(.secondary)
                         Spacer()
-                        Button("Abrir Ajustes") { SystemSettings.openFullDiskAccess() }
+                        Button(L("Abrir Ajustes")) { SystemSettings.openFullDiskAccess() }
                     }
                     .padding(12)
                 }
@@ -386,23 +386,23 @@ struct AppsView: View {
         }
         .removalOverlay(
             isActive: model.isUninstalling,
-            title: "Removendo \(app.name)…",
+            title: L("Removendo \(app.name)…"),
             itemName: model.removalItemName,
             step: model.removalStep,
             total: model.removalTotal,
             onCancel: { model.cancelRemoval() }
         )
-        .confirmationDialog("\(app.name) está aberto. Fechar para remover?", isPresented: $showCloseApp, titleVisibility: .visible) {
-            Button("Fechar o app") {
+        .confirmationDialog(L("\(app.name) está aberto. Fechar para remover?"), isPresented: $showCloseApp, titleVisibility: .visible) {
+            Button(L("Fechar o app")) {
                 Task { if await model.closeSelectedApp() { showConfirm = true } }
             }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Cancelar"), role: .cancel) {}
         } message: {
-            Text("Se houver algo sem salvar, o app pergunta antes de fechar.")
+            Text(L("Se houver algo sem salvar, o app pergunta antes de fechar."))
         }
-        .confirmationDialog(model.selectedAppIsGone ? "\(app.name) já não está aqui. Mover as sobras para a Lixeira?" : "Mover \(app.name) para a Lixeira?", isPresented: $showConfirm, titleVisibility: .visible) {
-            Button("Mover para a Lixeira", role: .destructive) { model.uninstall() }
-            Button("Cancelar", role: .cancel) {}
+        .confirmationDialog(model.selectedAppIsGone ? L("\(app.name) já não está aqui. Mover as sobras para a Lixeira?") : L("Mover \(app.name) para a Lixeira?"), isPresented: $showConfirm, titleVisibility: .visible) {
+            Button(L("Mover para a Lixeira"), role: .destructive) { model.uninstall() }
+            Button(L("Cancelar"), role: .cancel) {}
         } message: {
             Text(confirmationDetail)
         }
@@ -410,25 +410,25 @@ struct AppsView: View {
 
     private var confirmationDetail: String {
         let chosen = model.selectedLeftovers
-        guard !chosen.isEmpty else { return model.selectedAppIsGone ? "Nenhuma sobra está marcada." : "Nenhuma sobra está marcada, só o app vai." }
+        guard !chosen.isEmpty else { return model.selectedAppIsGone ? L("Nenhuma sobra está marcada.") : L("Nenhuma sobra está marcada, só o app vai.") }
         let size = ByteFormat.string(chosen.reduce(0) { $0 + $1.size })
-        if model.selectedAppIsGone { return "\(chosen.count == 1 ? "1 sobra marcada" : "\(chosen.count) sobras marcadas") (\(size))." }
-        return "\(chosen.count == 1 ? "Vai junto 1 sobra marcada" : "Vão junto \(chosen.count) sobras marcadas") (\(size))."
+        if model.selectedAppIsGone { return "\(chosen.count == 1 ? L("1 sobra marcada") : L("\(chosen.count) sobras marcadas")) (\(size))." }
+        return "\(chosen.count == 1 ? L("Vai junto 1 sobra marcada") : L("Vão junto \(chosen.count) sobras marcadas")) (\(size))."
     }
 
     private var leftoversList: some View {
         let certain = model.leftovers.filter(\.certain), maybe = model.leftovers.filter { !$0.certain }
         return List {
             if !certain.isEmpty {
-                Section("Deste app") { ForEach(certain) { leftoverRow($0) } }
+                Section(L("Deste app")) { ForEach(certain) { leftoverRow($0) } }
             }
             if !maybe.isEmpty {
                 Section {
                     ForEach(maybe) { leftoverRow($0) }
                 } header: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Talvez seja deste app")
-                        Text("Bate só pelo nome, então pode ser de outro. Confira antes de marcar.").font(.caption2)
+                        Text(L("Talvez seja deste app"))
+                        Text(L("Bate só pelo nome, então pode ser de outro. Confira antes de marcar.")).font(.caption2)
                     }
                 }
             }

@@ -9,14 +9,14 @@ struct VerifiedRemovalResult {
 
         var text: String {
             switch self {
-            case .missing: return "não está mais no lugar"
-            case .changed: return "mudou depois da busca"
-            case .onlyInCloud: return "está só no iCloud, não deu para conferir"
-            case .keeperMissing: return "a cópia que ficaria não existe mais"
-            case .keeperChanged: return "a cópia que ficaria não tem mais o mesmo conteúdo"
-            case .keeperOnlyInCloud: return "a cópia que ficaria está só no iCloud, não deu para conferir"
-            case .sameFileAsKeeper: return "é o mesmo arquivo que ficaria"
-            case .unreadable: return "não deu para ler e conferir"
+            case .missing: return L("não está mais no lugar")
+            case .changed: return L("mudou depois da busca")
+            case .onlyInCloud: return L("está só no iCloud, não deu para conferir")
+            case .keeperMissing: return L("a cópia que ficaria não existe mais")
+            case .keeperChanged: return L("a cópia que ficaria não tem mais o mesmo conteúdo")
+            case .keeperOnlyInCloud: return L("a cópia que ficaria está só no iCloud, não deu para conferir")
+            case .sameFileAsKeeper: return L("é o mesmo arquivo que ficaria")
+            case .unreadable: return L("não deu para ler e conferir")
             case .failed(let why): return why
             }
         }

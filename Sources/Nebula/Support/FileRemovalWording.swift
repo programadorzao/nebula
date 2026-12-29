@@ -4,25 +4,25 @@ import Foundation
 /// removal, in one place so neither ever calls space "freed" when the files
 /// only went to the Trash.
 enum FileRemovalWording {
-    static func files(_ count: Int) -> String { count == 1 ? "1 arquivo" : "\(count) arquivos" }
+    static func files(_ count: Int) -> String { count == 1 ? L("1 arquivo") : L("\(count) arquivos") }
 
     static func confirmTitle(count: Int, permanently: Bool) -> String {
-        permanently ? "Apagar \(files(count)) para sempre?" : "Mover \(files(count)) para a Lixeira?"
+        permanently ? L("Apagar \(files(count)) para sempre?") : L("Mover \(files(count)) para a Lixeira?")
     }
 
     static func confirmMessage(count: Int, size: Int64, hardLinks: Int, permanently: Bool) -> String {
-        var text = "\(count == 1 ? "Tamanho" : "Tamanho total"): \(ByteFormat.string(size)). "
+        var text = "\(count == 1 ? L("Tamanho") : L("Tamanho total")): \(ByteFormat.string(size)). "
         text += permanently
-            ? "Não passa pela Lixeira e não dá para recuperar depois."
-            : "Dá para recuperar pela Lixeira. O espaço só volta quando você esvaziar."
+            ? L("Não passa pela Lixeira e não dá para recuperar depois.")
+            : L("Dá para recuperar pela Lixeira. O espaço só volta quando você esvaziar.")
         if hardLinks > 0 {
-            text += "\n\(files(hardLinks)) com outro nome no disco (hard link): apagar não libera espaço."
+            text += L("\n\(files(hardLinks)) com outro nome no disco (hard link): apagar não libera espaço.")
         }
         return text
     }
 
     static func confirmButton(permanently: Bool) -> String {
-        permanently ? "Apagar para sempre" : "Mover para a Lixeira"
+        permanently ? L("Apagar para sempre") : L("Mover para a Lixeira")
     }
 
     /// `size` is what the removed files add up to; `reclaimable` leaves out
@@ -32,19 +32,19 @@ enum FileRemovalWording {
         let count = result.removed.count
         var parts: [String] = []
         if count == 0 {
-            parts.append("Nenhum arquivo foi removido.")
+            parts.append(L("Nenhum arquivo foi removido."))
         } else if permanently {
-            parts.append("\(files(count)) \(count == 1 ? "apagado" : "apagados") para sempre (\(ByteFormat.string(size))).")
-            parts.append(reclaimable > 0 ? "Até \(ByteFormat.string(reclaimable)) liberados." : "Nenhum espaço foi liberado: havia outro nome para o mesmo arquivo.")
+            parts.append(L("\(files(count)) \(count == 1 ? L("apagado") : L("apagados")) para sempre (\(ByteFormat.string(size)))."))
+            parts.append(reclaimable > 0 ? L("Até \(ByteFormat.string(reclaimable)) liberados.") : L("Nenhum espaço foi liberado: havia outro nome para o mesmo arquivo."))
         } else {
-            parts.append("\(files(count)) na Lixeira (\(ByteFormat.string(size))). O espaço só volta quando você esvaziar a Lixeira.")
+            parts.append(L("\(files(count)) na Lixeira (\(ByteFormat.string(size))). O espaço só volta quando você esvaziar a Lixeira."))
         }
-        if result.cancelled { parts.append("Você cancelou antes do fim; o resto não foi mexido.") }
+        if result.cancelled { parts.append(L("Você cancelou antes do fim; o resto não foi mexido.")) }
         var text = parts.joined(separator: " ")
         if !result.skipped.isEmpty {
-            text += "\n\n\(files(result.skipped.count)) \(result.skipped.count == 1 ? "não foi removido" : "não foram removidos"):\n"
+            text += "\n\n\(files(result.skipped.count)) \(result.skipped.count == 1 ? L("não foi removido") : L("não foram removidos")):\n"
             text += result.skipped.prefix(5).map { "• \($0.url.lastPathComponent): \($0.reason.text)" }.joined(separator: "\n")
-            if result.skipped.count > 5 { text += "\n• e mais \(result.skipped.count - 5)" }
+            if result.skipped.count > 5 { text += L("\n• e mais \(result.skipped.count - 5)") }
         }
         return text
     }

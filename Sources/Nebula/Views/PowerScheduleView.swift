@@ -28,8 +28,8 @@ struct PowerScheduleView: View {
             .padding(24)
         }
         .channelToolbar(
-            title: "Agendamento",
-            subtitle: "Ligar, dormir ou desligar sozinho, quantas regras quiser."
+            title: L("Agendamento"),
+            subtitle: L("Ligar, dormir ou desligar sozinho, quantas regras quiser.")
         ) {
             Button {
                 if nothingEnabled && systemHasSomething {
@@ -39,23 +39,23 @@ struct PowerScheduleView: View {
                 }
             } label: {
                 if manager.isApplying {
-                    HStack(spacing: 6) { ProgressView().controlSize(.small); Text("Aplicando…") }
+                    HStack(spacing: 6) { ProgressView().controlSize(.small); Text(L("Aplicando…")) }
                 } else {
-                    Text("Salvar")
+                    Text(L("Salvar"))
                 }
             }
             .buttonStyle(.glassProminent)
             .disabled(manager.isApplying || hasInvalidRule || !manager.conflicts.isEmpty || !manager.hasUnsavedChanges)
-            .help("O Mac pede a senha de administrador uma vez por Salvar.")
+            .help(L("O Mac pede a senha de administrador uma vez por Salvar."))
         }
         .onAppear { manager.load() }
         .confirmationDialog(
-            "Nenhuma regra está ligada — salvar vai remover o agendamento do Nebula e o agendamento recorrente do sistema.",
+            L("Nenhuma regra está ligada — salvar vai remover o agendamento do Nebula e o agendamento recorrente do sistema."),
             isPresented: $showClearConfirm,
             titleVisibility: .visible
         ) {
-            Button("Remover agendamento", role: .destructive) { manager.apply() }
-            Button("Voltar", role: .cancel) {}
+            Button(L("Remover agendamento"), role: .destructive) { manager.apply() }
+            Button(L("Voltar"), role: .cancel) {}
         }
     }
 
@@ -70,18 +70,18 @@ struct PowerScheduleView: View {
             banner(success, systemImage: "checkmark.circle.fill", tint: .green)
         }
         if !manager.conflicts.isEmpty {
-            banner((manager.conflicts.map(\.message) + ["Mude ou desligue uma delas para poder salvar."]).joined(separator: "\n"),
+            banner((manager.conflicts.map(\.message) + [L("Mude ou desligue uma delas para poder salvar.")]).joined(separator: "\n"),
                    systemImage: "exclamationmark.triangle.fill", tint: .orange)
         }
         if manager.needsUpgrade {
-            banner("Esta versão melhora o serviço do agendamento: dá para encerrar os 15 minutos acordado pelo app, pular dias e renovar quando o Mac liga. Toque em Salvar uma vez para valer.",
+            banner(L("Esta versão melhora o serviço do agendamento: dá para encerrar os 15 minutos acordado pelo app, pular dias e renovar quando o Mac liga. Toque em Salvar uma vez para valer."),
                    systemImage: "arrow.up.circle.fill", tint: theme.accentColor)
         }
         if manager.holidaysRunningOut {
-            banner("Os feriados gravados no Mac estão acabando. Toque em Salvar para gravar os próximos.", systemImage: "calendar.badge.exclamationmark", tint: .orange)
+            banner(L("Os feriados gravados no Mac estão acabando. Toque em Salvar para gravar os próximos."), systemImage: "calendar.badge.exclamationmark", tint: .orange)
         }
         if manager.importedFromSystem {
-            banner("Importei o agendamento que o Mac já tinha como regra. Ao salvar, ele passa a ser gerenciado por aqui.", systemImage: "square.and.arrow.down", tint: theme.accentColor)
+            banner(L("Importei o agendamento que o Mac já tinha como regra. Ao salvar, ele passa a ser gerenciado por aqui."), systemImage: "square.and.arrow.down", tint: theme.accentColor)
         }
     }
 
@@ -102,13 +102,13 @@ struct PowerScheduleView: View {
     private func heroCard(now: Date) -> some View {
         let next = manager.nebulaEvents.first { ($0.date ?? .distantPast) > now }
         let text = heroText(next)
-        return HeroCard(eyebrow: "Próximo evento", title: text.title, details: text.details, info: .schedule) {
+        return HeroCard(eyebrow: L("Próximo evento"), title: text.title, details: text.details, info: .schedule) {
             GlossyOrb(systemImage: next?.kind?.systemImage ?? "bolt.badge.clock", size: 76)
         } trailing: {
             if let date = next?.date, !manager.skips.skips(CalendarDay(date)) {
-                Button("Pular esse dia") { manager.skips.skippedDays.insert(CalendarDay(date)) }
+                Button(L("Pular esse dia")) { manager.skips.skippedDays.insert(CalendarDay(date)) }
                     .buttonStyle(HeroButtonStyle(prominent: false))
-                    .help("Nenhuma regra roda nesse dia. Vale depois de Salvar.")
+                    .help(L("Nenhuma regra roda nesse dia. Vale depois de Salvar."))
             }
         }
     }
@@ -116,16 +116,16 @@ struct PowerScheduleView: View {
     private func heroText(_ next: SystemPowerEvent?) -> (title: String, details: [String]) {
         if let next, let date = next.date {
             var details = ["\(Self.relativeText(date)) · \(Self.dateText(date))"]
-            if manager.skips.skips(CalendarDay(date)) { details.append("Vai ser pulado depois de Salvar.") }
+            if manager.skips.skips(CalendarDay(date)) { details.append(L("Vai ser pulado depois de Salvar.")) }
             return (next.kind?.title ?? next.rawKind, details)
         }
         if manager.hasUnsavedChanges && manager.rules.contains(where: { $0.enabled && !$0.days.isEmpty }) {
-            return ("Falta salvar", ["Suas regras ainda não estão no Mac. Toque em Salvar."])
+            return (L("Falta salvar"), [L("Suas regras ainda não estão no Mac. Toque em Salvar.")])
         }
         if let pausedUntil = SharedStore.appliedSkips().current().pausedUntil {
-            return ("Em pausa", ["Nenhuma regra roda até \(PowerSkipsCard.dayText(pausedUntil))."])
+            return (L("Em pausa"), [L("Nenhuma regra roda até \(PowerSkipsCard.dayText(pausedUntil)).")])
         }
-        return ("Nada agendado", ["Crie uma regra abaixo e toque em Salvar."])
+        return (L("Nada agendado"), [L("Crie uma regra abaixo e toque em Salvar.")])
     }
 
     // MARK: - Week at a glance
@@ -134,7 +134,7 @@ struct PowerScheduleView: View {
         let today = Weekday(calendarWeekday: Calendar.current.component(.weekday, from: Date()))
         let active = manager.rules.filter { $0.enabled }
         return VStack(alignment: .leading, spacing: 12) {
-            SectionTitle("Sua semana", info: .week)
+            SectionTitle(L("Sua semana"), info: .week)
             HStack(alignment: .top, spacing: 8) {
                 ForEach(Weekday.allCases) { day in
                     let items = active.filter { $0.days.contains(day) }.sorted { $0.minutes < $1.minutes }
@@ -159,7 +159,7 @@ struct PowerScheduleView: View {
                             .opacity(skipped ? 0.35 : 1)
                         }
                         if skipped {
-                            Text("pulado").font(.caption2).foregroundStyle(.secondary)
+                            Text(L("pulado")).font(.caption2).foregroundStyle(.secondary)
                         }
                     }
                     .padding(.vertical, 8)
@@ -177,7 +177,7 @@ struct PowerScheduleView: View {
 
     private var rulesSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SectionTitle("Regras", info: .rules(fileVaultOn: manager.fileVaultOn))
+            SectionTitle(L("Regras"), info: .rules(fileVaultOn: manager.fileVaultOn))
 
             ForEach($manager.rules) { $rule in
                 ruleCard($rule)
@@ -204,7 +204,7 @@ struct PowerScheduleView: View {
             // accent-tinted card is nearly invisible.
             HStack(spacing: 8) {
                 Image(systemName: "plus.circle.fill")
-                Text("Nova regra").fontWeight(.medium)
+                Text(L("Nova regra")).fontWeight(.medium)
             }
             .font(.callout)
             .foregroundStyle(Color.primary.opacity(0.9))
@@ -261,7 +261,7 @@ struct PowerScheduleView: View {
                     .buttonStyle(.plain)
                     .menuIndicator(.hidden)
                     .fixedSize()
-                    Text(value.days.isEmpty ? "nenhum dia" : Weekday.summary(value.days))
+                    Text(value.days.isEmpty ? L("nenhum dia") : Weekday.summary(value.days))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.leading, 6)
@@ -273,7 +273,7 @@ struct PowerScheduleView: View {
                     .font(.system(size: 34, weight: .semibold, design: .rounded).monospacedDigit())
                     .foregroundStyle(value.enabled ? Color.primary : Color.secondary)
 
-                Toggle("Regra ligada", isOn: rule.enabled).labelsHidden().toggleStyle(.switch)
+                Toggle(L("Regra ligada"), isOn: rule.enabled).labelsHidden().toggleStyle(.switch)
                 Button(role: .destructive) {
                     manager.rules.removeAll { $0.id == value.id }
                 } label: {
@@ -281,7 +281,7 @@ struct PowerScheduleView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.secondary)
-                .help("Remover regra")
+                .help(L("Remover regra"))
             }
 
             HStack(spacing: 6) {
@@ -289,7 +289,7 @@ struct PowerScheduleView: View {
                     dayToggle(day, selection: rule.days, tint: value.kind.tint(theme.accentColor))
                 }
                 Spacer()
-                Text("Horário").font(.caption).foregroundStyle(.secondary)
+                Text(L("Horário")).font(.caption).foregroundStyle(.secondary)
                 DatePicker("", selection: rule.time, displayedComponents: .hourAndMinute)
                     .labelsHidden()
                     .datePickerStyle(.compact)
@@ -298,7 +298,7 @@ struct PowerScheduleView: View {
             .opacity(value.enabled ? 1 : 0.45)
 
             if value.enabled && value.days.isEmpty {
-                Text("Escolha pelo menos um dia.")
+                Text(L("Escolha pelo menos um dia."))
                     .font(.caption)
                     .foregroundStyle(.orange)
             }
@@ -336,7 +336,7 @@ struct PowerScheduleView: View {
 
     private var systemSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionTitle("No sistema agora", info: .inSystem)
+            SectionTitle(L("No sistema agora"), info: .inSystem)
 
             ForEach(manager.repeatingEvents) { event in
                 let text = PowerScheduleManager.describeRepeating(event)
@@ -344,14 +344,14 @@ struct PowerScheduleView: View {
                     kind: event.kind,
                     title: event.kind?.title ?? event.rawKind,
                     detail: "\(text.time) · \(text.days)",
-                    badge: "recorrente do sistema"
+                    badge: L("recorrente do sistema")
                 )
             }
             ForEach(nebulaGroups, id: \.key) { group in
                 systemRow(
                     kind: group.kind,
                     title: group.kind.title,
-                    detail: "\(group.time) · \(Weekday.summary(group.days)) · próximo \(Self.dateText(group.next))",
+                    detail: L("\(group.time) · \(Weekday.summary(group.days)) · próximo \(Self.dateText(group.next))"),
                     badge: nil
                 )
             }
@@ -402,15 +402,12 @@ struct PowerScheduleView: View {
     }
 
     private static func dateText(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "EEE dd/MM 'às' HH:mm"
-        return f.string(from: date)
+        L("\(LocalDate.text(date, "EEE dd/MM")) às \(LocalDate.clock(date))")
     }
 
     private static func relativeText(_ date: Date) -> String {
         let f = RelativeDateTimeFormatter()
-        f.locale = Locale(identifier: "pt_BR")
+        f.locale = Language.current.locale
         f.unitsStyle = .full
         return f.localizedString(for: date, relativeTo: Date())
     }

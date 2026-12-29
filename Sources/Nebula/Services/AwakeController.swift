@@ -144,7 +144,7 @@ final class AwakeController: ObservableObject {
     /// is already gone.
     func start(untilDone process: WatchedProcess, maxMinutes: Int? = nil) {
         guard ProcessTable.isRunning(process) else {
-            notice = "Não comecei: o \(process.name) já tinha \(process.isApp ? "fechado" : "terminado")."
+            notice = L("Não comecei: o \(process.name) já tinha \(process.isApp ? L("fechado") : L("terminado")).")
             return
         }
         begin(AwakeSession.waiting(for: process, maxMinutes: maxMinutes, from: Date(), screenMode: screenMode))
@@ -178,7 +178,7 @@ final class AwakeController: ObservableObject {
         let battery = PowerSourceMonitor.battery()
         if lowBattery.shouldStop(battery), let battery {
             stop()
-            notice = "Não comecei: a bateria está em \(battery.percent)% e o limite é \(lowBattery.percent)%. Ligue na tomada ou mude o limite abaixo."
+            notice = L("Não comecei: a bateria está em \(battery.percent)% e o limite é \(lowBattery.percent)%. Ligue na tomada ou mude o limite abaixo.")
             return
         }
         notice = nil
@@ -189,7 +189,7 @@ final class AwakeController: ObservableObject {
         reassert()
         guard assertionID != 0 else {
             stop()
-            notice = "O macOS não deixou manter o Mac acordado. Tente de novo."
+            notice = L("O macOS não deixou manter o Mac acordado. Tente de novo.")
             return
         }
         armTimer(for: new.endsAt)
@@ -231,7 +231,7 @@ final class AwakeController: ObservableObject {
         case .nothing: break
         case .screensOff: turnScreensOffNow()
         case .sleep:
-            sleepCountdown.start(reason: "O \(process.name) \(process.isApp ? "fechou" : "terminou").",
+            sleepCountdown.start(reason: L("O \(process.name) \(process.isApp ? L("fechou") : L("terminou"))."),
                                  keepsDisplayOn: session.screenMode != .mayTurnOff)
         }
     }
@@ -276,9 +276,9 @@ final class AwakeController: ObservableObject {
         guard isActive, let battery = PowerSourceMonitor.battery(), lowBattery.shouldStop(battery) else { return }
         let process = self.process
         stop()
-        let text = "Parei de manter o Mac acordado: a bateria chegou a \(battery.percent)% (limite de \(lowBattery.percent)%)."
+        let text = L("Parei de manter o Mac acordado: a bateria chegou a \(battery.percent)% (limite de \(lowBattery.percent)%).")
         if let process {
-            return report("\(text) O \(process.name) ainda não \(process.isApp ? "fechou" : "terminou").", goodNews: false)
+            return report(L("\(text) O \(process.name) ainda não \(process.isApp ? L("fechou") : L("terminou"))."), goodNews: false)
         }
         notice = text
         NSApp.requestUserAttention(.informationalRequest)

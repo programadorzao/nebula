@@ -13,24 +13,24 @@ struct PowerSkipsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionTitle("Pausas e feriados", info: .skips)
+            SectionTitle(L("Pausas e feriados"), info: .skips)
 
-            row("Pausar até", detail: pauseDetail, isOn: paused) {
+            row(L("Pausar até"), detail: pauseDetail, isOn: paused) {
                 if manager.skips.pausedUntil != nil {
                     DatePicker("", selection: pauseEnd, in: dateRange, displayedComponents: .date)
                         .labelsHidden()
                         .datePickerStyle(.compact)
                 }
             }
-            row("Pular feriados nacionais", detail: holidayDetail, isOn: $manager.skips.skipHolidays) { EmptyView() }
+            row(L("Pular feriados nacionais"), detail: holidayDetail, isOn: $manager.skips.skipHolidays) { EmptyView() }
 
             HStack(spacing: 10) {
-                Text("Pular um dia").font(.callout.weight(.medium))
+                Text(L("Pular um dia")).font(.callout.weight(.medium))
                 Spacer()
                 DatePicker("", selection: $dayToSkip, in: dateRange, displayedComponents: .date)
                     .labelsHidden()
                     .datePickerStyle(.compact)
-                Button(CalendarDay(dayToSkip) == .today ? "Pular hoje" : "Pular esse dia") {
+                Button(CalendarDay(dayToSkip) == .today ? L("Pular hoje") : L("Pular esse dia")) {
                     manager.skips.skippedDays.insert(CalendarDay(dayToSkip))
                 }
                 .buttonStyle(.glass)
@@ -42,12 +42,12 @@ struct PowerSkipsCard: View {
                     Image(systemName: "calendar.badge.minus").foregroundStyle(theme.accentText)
                     Text(Self.dayText(day)).font(.callout)
                     Spacer()
-                    Button("Não pular") { manager.skips.skippedDays.remove(day) }
+                    Button(L("Não pular")) { manager.skips.skippedDays.remove(day) }
                         .buttonStyle(.glass)
                 }
             }
 
-            Text("Num dia pulado, nenhuma regra roda. As mudanças daqui só valem depois de Salvar, que pede a senha de administrador uma vez para tudo.")
+            Text(L("Num dia pulado, nenhuma regra roda. As mudanças daqui só valem depois de Salvar, que pede a senha de administrador uma vez para tudo."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -83,8 +83,8 @@ struct PowerSkipsCard: View {
     }
 
     private var pauseDetail: String {
-        guard let last = manager.skips.pausedUntil else { return "Férias, viagem: as regras param e voltam sozinhas." }
-        return "Nenhuma regra roda até \(Self.dayText(last)), inclusive. Voltam no dia seguinte."
+        guard let last = manager.skips.pausedUntil else { return L("Férias, viagem: as regras param e voltam sozinhas.") }
+        return L("Nenhuma regra roda até \(Self.dayText(last)), inclusive. Voltam no dia seguinte.")
     }
 
     // MARK: - Holidays
@@ -92,14 +92,11 @@ struct PowerSkipsCard: View {
     private var holidayDetail: String {
         let today = CalendarDay.today
         let next = BrazilianHolidays.between(today, and: today.adding(days: PowerSkipOptions.horizon)).first
-        let nextText = next.map { "Próximo: \($0.name), \(Self.dayText($0.day))." } ?? ""
-        return "\(nextText) Carnaval, Corpus Christi e feriados locais não entram."
+        let nextText = next.map { L("Próximo: \($0.name), \(Self.dayText($0.day)).") } ?? ""
+        return L("\(nextText) Carnaval, Corpus Christi e feriados locais não entram.")
     }
 
     static func dayText(_ day: CalendarDay) -> String {
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "EEE dd/MM/yyyy"
-        return f.string(from: day.date)
+        return LocalDate.text(day.date, "EEE dd/MM/yyyy")
     }
 }

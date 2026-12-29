@@ -80,12 +80,16 @@ struct DiskProvider: TimelineProvider {
     }
 
     private func read() -> DiskEntry {
+        SharedStore.useSavedLanguage()
         let space = DiskSpace.read(URL(fileURLWithPath: "/")) ?? DiskSpace(total: 0, freeNow: 0, forImportantUse: nil)
         return DiskEntry(date: .now, space: space)
     }
 }
 
 private func bytes(_ value: Int64) -> String {
+    if Language.current != .portuguese {
+        return value.formatted(.byteCount(style: .file, allowedUnits: [.gb, .tb]).locale(Language.current.locale))
+    }
     let f = ByteCountFormatter()
     f.countStyle = .file
     f.allowedUnits = [.useGB, .useTB]
@@ -115,16 +119,16 @@ struct DiskWidgetView: View {
             VStack(spacing: 0) {
                 Text("\(Int((entry.space.usedFraction * 100).rounded()))%")
                     .font(.system(size: 22, weight: .bold, design: .rounded))
-                Text("usado").font(.caption2).opacity(0.75)
+                Text(L("usado")).font(.caption2).opacity(0.75)
             }
         }
     }
 
     private var small: some View {
         VStack(alignment: .leading, spacing: 8) {
-            WidgetHeader(icon: "internaldrive", title: "Disco")
+            WidgetHeader(icon: "internaldrive", title: L("Disco"))
             ring.frame(maxWidth: .infinity, maxHeight: .infinity)
-            Text("\(bytes(entry.space.free)) livres")
+            Text(L("\(bytes(entry.space.free)) livres"))
                 .font(.caption.weight(.semibold))
                 .frame(maxWidth: .infinity)
         }
@@ -138,9 +142,9 @@ struct DiskWidgetView: View {
                 Text(bytes(entry.space.free))
                     .font(.system(size: 30, weight: .bold, design: .rounded))
                     .minimumScaleFactor(0.7)
-                Text("livres de \(bytes(entry.space.total))").font(.callout).opacity(0.8)
+                Text(L("livres de \(bytes(entry.space.total))")).font(.callout).opacity(0.8)
                 if entry.space.hasNotablePurgeable {
-                    Text("sendo \(bytes(entry.space.purgeable)) que o macOS libera quando precisar")
+                    Text(L("sendo \(bytes(entry.space.purgeable)) que o macOS libera quando precisar"))
                         .font(.caption2).opacity(0.7)
                         .lineLimit(2).minimumScaleFactor(0.8)
                 }
@@ -160,8 +164,8 @@ struct DiskWidgetView: View {
 struct DiskWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "nebula.disk", provider: DiskProvider()) { DiskWidgetView(entry: $0) }
-            .configurationDisplayName("Disco")
-            .description("Espaço usado e livre no disco de inicialização.")
+            .configurationDisplayName(L("Disco"))
+            .description(L("Espaço usado e livre no disco de inicialização."))
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -203,6 +207,7 @@ struct ScheduleProvider: TimelineProvider {
     }
 
     private func read(at date: Date = .now) -> ScheduleEntry {
+        SharedStore.useSavedLanguage()
         let rules = SharedStore.appliedRules().filter { $0.enabled && !$0.days.isEmpty }
         let upcoming = SharedStore.upcomingEvents(from: rules, skipping: SharedStore.appliedSkips(), after: date, count: 3)
         return ScheduleEntry(date: date, upcoming: upcoming, rules: rules)
@@ -213,18 +218,13 @@ struct ScheduleProvider: TimelineProvider {
 private func dayText(_ date: Date, from now: Date) -> String {
     let calendar = Calendar.current
     let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day
-    if days == 0 { return "hoje" }
-    if days == 1 { return "amanhã" }
-    let f = DateFormatter()
-    f.locale = Locale(identifier: "pt_BR")
-    f.dateFormat = "EEE dd/MM"
-    return f.string(from: date)
+    if days == 0 { return L("hoje") }
+    if days == 1 { return L("amanhã") }
+    return LocalDate.text(date, "EEE dd/MM")
 }
 
 private func timeText(_ date: Date) -> String {
-    let f = DateFormatter()
-    f.dateFormat = "HH:mm"
-    return f.string(from: date)
+    return LocalDate.clock(date)
 }
 
 struct ScheduleWidgetView: View {
@@ -248,7 +248,7 @@ struct ScheduleWidgetView: View {
     @ViewBuilder
     private var nextEvent: some View {
         VStack(alignment: .leading, spacing: 6) {
-            WidgetHeader(icon: "bolt.badge.clock", title: "Próximo")
+            WidgetHeader(icon: "bolt.badge.clock", title: L("Próximo"))
             Spacer(minLength: 0)
             if let next = entry.upcoming.first {
                 ZStack {
@@ -263,8 +263,8 @@ struct ScheduleWidgetView: View {
                 }
             } else {
                 Image(systemName: "moon.stars").font(.system(size: 26))
-                Text("Nada agendado").font(.callout.weight(.semibold))
-                Text("Configure no Nebula").font(.caption).opacity(0.75)
+                Text(L("Nada agendado")).font(.callout.weight(.semibold))
+                Text(L("Configure no Nebula")).font(.caption).opacity(0.75)
             }
         }
     }
@@ -274,7 +274,7 @@ struct ScheduleWidgetView: View {
     private var week: some View {
         let today = Weekday(calendarWeekday: Calendar.current.component(.weekday, from: entry.date))
         return VStack(alignment: .leading, spacing: 6) {
-            WidgetHeader(icon: "calendar", title: "Semana")
+            WidgetHeader(icon: "calendar", title: L("Semana"))
             HStack(alignment: .top, spacing: 4) {
                 ForEach(Weekday.allCases) { day in
                     let items = entry.rules.filter { $0.days.contains(day) }.sorted { $0.minutes < $1.minutes }
@@ -307,8 +307,8 @@ struct ScheduleWidgetView: View {
 struct ScheduleWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "nebula.schedule", provider: ScheduleProvider()) { ScheduleWidgetView(entry: $0) }
-            .configurationDisplayName("Agendamento")
-            .description("Próximo ligar, dormir ou desligar agendado no Nebula.")
+            .configurationDisplayName(L("Agendamento"))
+            .description(L("Próximo ligar, dormir ou desligar agendado no Nebula."))
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -330,7 +330,10 @@ struct LockProvider: TimelineProvider {
     func getTimeline(in context: Context, completion: @escaping (Timeline<LockEntry>) -> Void) {
         completion(Timeline(entries: [read()], policy: .never))
     }
-    private func read() -> LockEntry { LockEntry(date: .now, needsPermission: SharedStore.accessibilityMissing()) }
+    private func read() -> LockEntry {
+        SharedStore.useSavedLanguage()
+        return LockEntry(date: .now, needsPermission: SharedStore.accessibilityMissing())
+    }
 }
 
 struct LockWidgetView: View {
@@ -339,7 +342,7 @@ struct LockWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            WidgetHeader(icon: "lock.shield", title: "Bloqueio rápido")
+            WidgetHeader(icon: "lock.shield", title: L("Bloqueio rápido"))
             if family == .systemSmall {
                 Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                     GridRow { tile(.keyboard); tile(.mouse) }
@@ -351,7 +354,7 @@ struct LockWidgetView: View {
                 }
             }
             if entry.needsPermission {
-                Label("precisa de permissão", systemImage: "exclamationmark.triangle.fill")
+                Label(L("precisa de permissão"), systemImage: "exclamationmark.triangle.fill")
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -383,8 +386,8 @@ struct LockWidgetView: View {
 struct LockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "nebula.lock", provider: LockProvider()) { LockWidgetView(entry: $0) }
-            .configurationDisplayName("Bloqueio rápido")
-            .description("Bloqueie teclado, mouse ou tela com um toque, pra limpar o Mac.")
+            .configurationDisplayName(L("Bloqueio rápido"))
+            .description(L("Bloqueie teclado, mouse ou tela com um toque, pra limpar o Mac."))
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -418,6 +421,7 @@ struct AwakeProvider: TimelineProvider {
     }
 
     private func read(at date: Date) -> AwakeEntry {
+        SharedStore.useSavedLanguage()
         let state = SharedStore.awakeState()
         return AwakeEntry(date: date, active: state.active, endsAt: state.endsAt)
     }
@@ -457,19 +461,19 @@ struct AwakeWidgetView: View {
 
     private var status: some View {
         VStack(alignment: .leading, spacing: 6) {
-            WidgetHeader(icon: "cup.and.heat.waves", title: "Manter acordado")
+            WidgetHeader(icon: "cup.and.heat.waves", title: L("Manter acordado"))
             Spacer(minLength: 0)
             cup
             if entry.active, let endsAt = entry.endsAt, let countdown = SharedStore.countdown(to: endsAt, from: entry.date) {
                 Text(timerInterval: countdown, countsDown: true)
                     .font(.system(size: 26, weight: .bold, design: .rounded).monospacedDigit())
-                Text("até \(timeText(endsAt))").font(.caption).opacity(0.8)
+                Text(L("até \(timeText(endsAt))")).font(.caption).opacity(0.8)
             } else if entry.active && entry.endsAt == nil {
-                Text("Sem limite").font(.system(size: 22, weight: .bold, design: .rounded))
-                Text("toque pra desligar").font(.caption).opacity(0.8)
+                Text(L("Sem limite")).font(.system(size: 22, weight: .bold, design: .rounded))
+                Text(L("toque pra desligar")).font(.caption).opacity(0.8)
             } else {
-                Text("Desligado").font(.system(size: 22, weight: .bold, design: .rounded))
-                Text("toque pra manter acordado").font(.caption).opacity(0.8)
+                Text(L("Desligado")).font(.system(size: 22, weight: .bold, design: .rounded))
+                Text(L("toque pra manter acordado")).font(.caption).opacity(0.8)
             }
         }
     }
@@ -480,7 +484,7 @@ struct AwakeWidgetView: View {
             HStack(spacing: 6) { preset("2 h", "120"); preset("∞", "forever") }
             if entry.active {
                 Link(destination: SharedStore.linkURL("awake/off")) {
-                    Text("Desligar")
+                    Text(L("Desligar"))
                         .font(.caption.weight(.semibold))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(.white.opacity(0.28), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -502,8 +506,8 @@ struct AwakeWidgetView: View {
 struct AwakeWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "nebula.awake", provider: AwakeProvider()) { AwakeWidgetView(entry: $0) }
-            .configurationDisplayName("Manter acordado")
-            .description("Deixa o Mac acordado por um tempo, ou desliga, com um toque.")
+            .configurationDisplayName(L("Manter acordado"))
+            .description(L("Deixa o Mac acordado por um tempo, ou desliga, com um toque."))
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -512,6 +516,9 @@ struct AwakeWidget: Widget {
 
 @main
 struct NebulaWidgetBundle: WidgetBundle {
+    // The names in the widget gallery are read before any timeline.
+    init() { SharedStore.useSavedLanguage() }
+
     var body: some Widget {
         DiskWidget()
         ScheduleWidget()

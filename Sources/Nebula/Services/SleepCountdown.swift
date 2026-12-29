@@ -90,11 +90,11 @@ private struct SleepCountdownView: View {
             Image(systemName: "moon.zzz.fill").font(.system(size: 30, weight: .semibold))
             Text(reason).font(.callout)
             TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text("O Mac vai dormir em \(max(0, Int(end.timeIntervalSince(context.date).rounded(.up)))) s")
+                Text(L("O Mac vai dormir em \(max(0, Int(end.timeIntervalSince(context.date).rounded(.up)))) s"))
                     .font(.title3.bold().monospacedDigit())
             }
             Button(action: onCancel) {
-                Text("Não dormir").foregroundStyle(.black.opacity(0.85))
+                Text(L("Não dormir")).foregroundStyle(.black.opacity(0.85))
             }
             .buttonStyle(.glassProminent)
             .tint(.white)

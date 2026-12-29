@@ -54,31 +54,31 @@ enum JunkCategoryKind: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .userCaches: return "Caches de usuário"
-        case .devCaches: return "Caches de desenvolvimento"
-        case .aiTools: return "Ferramentas de IA"
-        case .xcode: return "Lixo do Xcode"
-        case .userLogs: return "Logs de usuário"
-        case .deviceBackups: return "Backups de dispositivo"
-        case .incompleteDownloads: return "Downloads incompletos"
-        case .installers: return "Instaladores"
-        case .projectArtifacts: return "Artefatos de projeto"
-        case .dotCache: return "Outros caches (~/.cache)"
+        case .userCaches: return L("Caches de usuário")
+        case .devCaches: return L("Caches de desenvolvimento")
+        case .aiTools: return L("Ferramentas de IA")
+        case .xcode: return L("Lixo do Xcode")
+        case .userLogs: return L("Logs de usuário")
+        case .deviceBackups: return L("Backups de dispositivo")
+        case .incompleteDownloads: return L("Downloads incompletos")
+        case .installers: return L("Instaladores")
+        case .projectArtifacts: return L("Artefatos de projeto")
+        case .dotCache: return L("Outros caches (~/.cache)")
         }
     }
 
     var summary: String {
         switch self {
-        case .userCaches: return "Arquivos temporários que os apps reconstroem quando precisam."
-        case .devCaches: return "Caches de gerenciadores de pacotes: npm, pnpm, Bun, Gradle, Cargo."
-        case .aiTools: return "Caches de editores e CLIs de IA. Conversas e configurações não são tocadas."
-        case .xcode: return "DerivedData, símbolos de dispositivo e caches do simulador."
-        case .userLogs: return "Logs de atividade e relatórios de falha dos apps."
-        case .deviceBackups: return "Backups de iPhone/iPad neste Mac. Um deles pode ser a única cópia: escolha um por um."
-        case .incompleteDownloads: return "Downloads interrompidos na pasta Downloads."
-        case .installers: return "Imagens de disco e pacotes na pasta Downloads. Escolha um por um."
-        case .projectArtifacts: return "O que um build ou install recria sozinho: node_modules, dist, .build, .next, .turbo, target. Só entra o que tem o arquivo do projeto ao lado."
-        case .dotCache: return "Caches de ferramentas de linha de comando."
+        case .userCaches: return L("Arquivos temporários que os apps reconstroem quando precisam.")
+        case .devCaches: return L("Caches de gerenciadores de pacotes: npm, pnpm, Bun, Gradle, Cargo.")
+        case .aiTools: return L("Caches de editores e CLIs de IA. Conversas e configurações não são tocadas.")
+        case .xcode: return L("DerivedData, símbolos de dispositivo e caches do simulador.")
+        case .userLogs: return L("Logs de atividade e relatórios de falha dos apps.")
+        case .deviceBackups: return L("Backups de iPhone/iPad neste Mac. Um deles pode ser a única cópia: escolha um por um.")
+        case .incompleteDownloads: return L("Downloads interrompidos na pasta Downloads.")
+        case .installers: return L("Imagens de disco e pacotes na pasta Downloads. Escolha um por um.")
+        case .projectArtifacts: return L("O que um build ou install recria sozinho: node_modules, dist, .build, .next, .turbo, target. Só entra o que tem o arquivo do projeto ao lado.")
+        case .dotCache: return L("Caches de ferramentas de linha de comando.")
         }
     }
 

@@ -205,7 +205,7 @@ final class ProtectionCenter: ObservableObject {
         guard ticker == nil else { return }
         // Keeps App Nap from slowing the clock while another app is in front.
         activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep,
-                                                         reason: "Bloqueio ativo")
+                                                         reason: L("Bloqueio ativo"))
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }

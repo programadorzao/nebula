@@ -2,6 +2,7 @@ import AppKit
 import Carbon
 import Combine
 import SwiftUI
+import WidgetKit
 
 /// Everything that has to work without a window: links, the Dock, quitting,
 /// and what used to start when the window first appeared.
@@ -24,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MainActor.assumeIsolated {
+            AppLanguage.share()
             let atLogin = AppLaunch.isLoginLaunch(NSAppleEventManager.shared().currentAppleEvent)
             if AppLaunch.opensWindow(atLogin: atLogin, menuBarOn: MenuBarSetting.isOn) { MainWindow.show() }
         }
@@ -51,6 +53,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 extension ThemeSettings {
     /// One for the app: the window, the menu bar and the locks all follow it.
     static let shared = ThemeSettings()
+}
+
+/// Keeps the widgets in the language of the app.
+@MainActor
+enum AppLanguage {
+    static func choose(_ language: Language?) {
+        guard language != Language.choice else { return }
+        Language.choice = language
+        share()
+    }
+
+    static func share() {
+        guard SharedStore.savedLanguage() != Language.current else { return }
+        SharedStore.saveLanguage(Language.current)
+        WidgetCenter.shared.reloadAllTimelines()
+    }
 }
 
 enum AppLaunch {

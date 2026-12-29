@@ -37,11 +37,11 @@ final class DisksViewModel: ObservableObject {
         Task {
             switch await scanner.eject(volume) {
             case .ejected(let others) where others.isEmpty:
-                message = Message(text: "\"\(volume.name)\" foi ejetado: pode desconectar.", isError: false)
+                message = Message(text: L("\"\(volume.name)\" foi ejetado: pode desconectar."), isError: false)
             case .ejected(let others):
-                message = Message(text: "\"\(volume.name)\" foi ejetado, mas o mesmo disco ainda tem \(others.joined(separator: ", ")). Ejete também antes de desconectar.", isError: false)
+                message = Message(text: L("\"\(volume.name)\" foi ejetado, mas o mesmo disco ainda tem \(others.joined(separator: ", ")). Ejete também antes de desconectar."), isError: false)
             case .failed(let reason):
-                message = Message(text: "Não deu para ejetar \"\(volume.name)\". \(reason)", isError: true)
+                message = Message(text: L("Não deu para ejetar \"\(volume.name)\". \(reason)"), isError: true)
             }
             ejecting.remove(volume.id)
             await load()
@@ -61,7 +61,7 @@ final class DisksViewModel: ObservableObject {
             guard !Task.isCancelled, let found else { return }
             searching = nil
             if found.files.isEmpty {
-                message = Message(text: "\"\(volume.name)\" não tem arquivos .DS_Store nem ._ para limpar.", isError: false)
+                message = Message(text: L("\"\(volume.name)\" não tem arquivos .DS_Store nem ._ para limpar."), isError: false)
             } else {
                 leftovers = Leftovers(volume: volume, found: found)
             }
@@ -91,15 +91,15 @@ final class DisksViewModel: ObservableObject {
     func cancelCleaning() { cleaning?.cancel() }
 
     private static func summary(_ result: BulkRemovalResult, on disk: String) -> Message {
-        var text = "\(files(result.succeeded.count)) \(result.succeeded.count == 1 ? "apagado" : "apagados") de \"\(disk)\"."
+        var text = L("\(files(result.succeeded.count)) \(result.succeeded.count == 1 ? L("apagado") : L("apagados")) de \"\(disk)\".")
         if let first = result.failures.first {
-            text += " \(files(result.failures.count)) não: \(first.url.lastPathComponent) \(RemovalReason.text(first.error, url: first.url))"
+            text += L(" \(files(result.failures.count)) não: \(first.url.lastPathComponent) \(RemovalReason.text(first.error, url: first.url))")
         }
-        if result.cancelled { text += " Você cancelou antes do fim." }
+        if result.cancelled { text += L(" Você cancelou antes do fim.") }
         return Message(text: text, isError: result.hasFailures)
     }
 
-    static func files(_ n: Int) -> String { n == 1 ? "1 arquivo" : "\(n) arquivos" }
+    static func files(_ n: Int) -> String { n == 1 ? L("1 arquivo") : L("\(n) arquivos") }
 }
 
 struct DisksView: View {
@@ -119,11 +119,11 @@ struct DisksView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .removalOverlay(isActive: model.isCleaning, title: "Limpando…", itemName: model.currentName,
+        .removalOverlay(isActive: model.isCleaning, title: L("Limpando…"), itemName: model.currentName,
                         step: model.step, total: model.total, onCancel: model.cancelCleaning)
-        .channelToolbar(title: "Discos") {
+        .channelToolbar(title: L("Discos")) {
             Button { Task { await model.load() } } label: {
-                Label("Atualizar", systemImage: "arrow.clockwise")
+                Label(L("Atualizar"), systemImage: "arrow.clockwise")
             }
         }
         .task {
@@ -138,15 +138,15 @@ struct DisksView: View {
             Task { await model.load() }
         }
         .confirmationDialog(
-            model.leftovers.map { "Apagar \(DisksViewModel.files($0.found.files.count)) (\(ByteFormat.string($0.found.size))) de \"\($0.volume.name)\"?" } ?? "",
+            model.leftovers.map { L("Apagar \(DisksViewModel.files($0.found.files.count)) (\(ByteFormat.string($0.found.size))) de \"\($0.volume.name)\"?") } ?? "",
             isPresented: Binding(get: { model.leftovers != nil }, set: { if !$0 { model.leftovers = nil } }),
             titleVisibility: .visible,
             presenting: model.leftovers
         ) { target in
-            Button("Apagar", role: .destructive) { model.clean(target) }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Apagar"), role: .destructive) { model.clean(target) }
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { _ in
-            Text("São só arquivos .DS_Store e ._, que o macOS cria de novo quando usa o disco. Guardam detalhes como posição de ícones, etiquetas e ícones personalizados, que podem se perder. Eles são apagados direto, sem passar pela Lixeira.")
+            Text(L("São só arquivos .DS_Store e ._, que o macOS cria de novo quando usa o disco. Guardam detalhes como posição de ícones, etiquetas e ícones personalizados, que podem se perder. Eles são apagados direto, sem passar pela Lixeira."))
         }
     }
 
@@ -158,18 +158,18 @@ struct DisksView: View {
                     HStack(spacing: 8) {
                         Image(systemName: volume.isInternal ? "internaldrive" : "externaldrive").foregroundStyle(.secondary)
                         Text(volume.name).font(.headline)
-                        if volume.isRemovable { StatusPill(text: "removível") }
+                        if volume.isRemovable { StatusPill(text: L("removível")) }
                     }
-                    Text("\(ByteFormat.string(volume.space.free)) livres")
+                    Text(L("\(ByteFormat.string(volume.space.free)) livres"))
                         .font(.system(size: 24, weight: .bold, design: .rounded))
                     Text(volume.detailText).font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
                 if model.ejecting.contains(volume.id) {
                     ProgressView().controlSize(.small)
-                    Text("Ejetando…").font(.callout).foregroundStyle(.secondary)
+                    Text(L("Ejetando…")).font(.callout).foregroundStyle(.secondary)
                 } else if volume.canEject {
-                    Button { model.eject(volume) } label: { Label("Ejetar", systemImage: "eject.fill") }
+                    Button { model.eject(volume) } label: { Label(L("Ejetar"), systemImage: "eject.fill") }
                         .disabled(model.isCleaning)
                 }
             }
@@ -177,14 +177,14 @@ struct DisksView: View {
             if !volume.isInternal {
                 Divider()
                 HStack {
-                    Text("Arquivos .DS_Store e ._ que o macOS espalha no disco")
+                    Text(L("Arquivos .DS_Store e ._ que o macOS espalha no disco"))
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
                     if model.searching == volume.id {
                         ProgressView().controlSize(.small)
-                        Button("Cancelar") { model.cancelSearch() }
+                        Button(L("Cancelar")) { model.cancelSearch() }
                     } else {
-                        Button("Limpar…") { model.findLeftovers(on: volume) }
+                        Button(L("Limpar…")) { model.findLeftovers(on: volume) }
                             .disabled(model.isCleaning || model.ejecting.contains(volume.id))
                     }
                 }

@@ -14,7 +14,7 @@ struct ProtectionView: View {
                 idleView
             }
         }
-        .channelToolbar(title: "Bloqueios", subtitle: "Bloqueie teclado, mouse ou a tela enquanto limpa o Mac.")
+        .channelToolbar(title: L("Bloqueios"), subtitle: L("Bloqueie teclado, mouse ou a tela enquanto limpa o Mac."))
         .onAppear {
             center.refreshPermission()
             center.accentColor = theme.accentColor
@@ -31,19 +31,19 @@ struct ProtectionView: View {
         ChannelPage {
             if let notice = center.notice {
                 NoticeCard(systemImage: "exclamationmark.triangle.fill", title: notice.title, detail: notice.detail) {
-                    Button("Entendi") { center.notice = nil }
+                    Button(L("Entendi")) { center.notice = nil }
                 }
             }
             if !center.hasPermission {
                 NoticeCard(systemImage: "lock.trianglebadge.exclamationmark",
-                           title: "Teclado e Mouse precisam de Acessibilidade",
-                           detail: "Tela não precisa de nada, pode usar já.") {
-                    Button("Pedir permissão") { center.requestAccessibilityPermission() }
-                    Button("Abrir Ajustes") { SystemSettings.openAccessibility() }
+                           title: L("Teclado e Mouse precisam de Acessibilidade"),
+                           detail: L("Tela não precisa de nada, pode usar já.")) {
+                    Button(L("Pedir permissão")) { center.requestAccessibilityPermission() }
+                    Button(L("Abrir Ajustes")) { SystemSettings.openAccessibility() }
                 }
             }
 
-            SectionTitle("O que bloquear agora")
+            SectionTitle(L("O que bloquear agora"))
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 14), count: 2), spacing: 14) {
                 ForEach(LockMode.allCases) { modeCard($0) }
             }
@@ -51,16 +51,16 @@ struct ProtectionView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Desbloquear sozinho").font(.callout.weight(.semibold))
-                        Text(center.autoUnlockEnabled ? "Vale para todos os bloqueios." : "Desligado, mas no modo Geral o tempo vale sempre.")
+                        Text(L("Desbloquear sozinho")).font(.callout.weight(.semibold))
+                        Text(center.autoUnlockEnabled ? L("Vale para todos os bloqueios.") : L("Desligado, mas no modo Geral o tempo vale sempre."))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Toggle("Desbloquear sozinho", isOn: $center.autoUnlockEnabled).labelsHidden().toggleStyle(.switch)
+                    Toggle(L("Desbloquear sozinho"), isOn: $center.autoUnlockEnabled).labelsHidden().toggleStyle(.switch)
                 }
                 HStack(spacing: 12) {
                     Slider(value: $center.autoUnlockSeconds, in: LockPlan.secondsRange, step: 15)
-                        .accessibilityLabel("Tempo para desbloquear")
+                        .accessibilityLabel(L("Tempo para desbloquear"))
                     Text(Self.duration(center.autoUnlockSeconds))
                         .font(.callout.monospacedDigit().weight(.medium))
                         .frame(width: 84, alignment: .trailing)
@@ -70,7 +70,7 @@ struct ProtectionView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 6) {
-                    Text("Para sair a qualquer momento").font(.callout.weight(.semibold))
+                    Text(L("Para sair a qualquer momento")).font(.callout.weight(.semibold))
                     Spacer()
                     ForEach(["⌃", "⌥", "⌘", "esc"], id: \.self) { key in
                         Text(key)
@@ -82,8 +82,8 @@ struct ProtectionView: View {
                     }
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Para sair a qualquer momento, aperte Control, Option, Command e Esc")
-                Text("O Mac também destrava ao dormir ou ao bloquear a sessão. Enquanto um campo de senha está ativo em algum app, o macOS não deixa bloquear o teclado; se isso acontecer, o Nebula avisa.")
+                .accessibilityLabel(L("Para sair a qualquer momento, aperte Control, Option, Command e Esc"))
+                Text(L("O Mac também destrava ao dormir ou ao bloquear a sessão. Enquanto um campo de senha está ativo em algum app, o macOS não deixa bloquear o teclado; se isso acontecer, o Nebula avisa."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -107,7 +107,7 @@ struct ProtectionView: View {
                 IconBadge(systemImage: mode.systemImage, size: 42)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(mode.title).font(.headline)
-                    Text(disabled ? "Precisa de Acessibilidade" : mode.subtitle)
+                    Text(disabled ? L("Precisa de Acessibilidade") : mode.subtitle)
                         .font(.caption)
                         .foregroundStyle(disabled ? .orange : .secondary)
                         .lineLimit(2)
@@ -145,7 +145,7 @@ struct ProtectionView: View {
                 Button {
                     center.unlockAll()
                 } label: {
-                    Label("Desbloquear", systemImage: "lock.open.fill")
+                    Label(L("Desbloquear"), systemImage: "lock.open.fill")
                         .font(.headline)
                         .padding(.horizontal, 24)
                         .padding(.vertical, 8)

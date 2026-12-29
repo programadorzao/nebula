@@ -33,7 +33,7 @@ actor StartupItemsScanner {
             + Self.plists(in: disabledFolder, kind: .agent, states: [:], movedAside: true)
             + Self.plists(in: URL(fileURLWithPath: "/Library/LaunchDaemons"), kind: .service, states: LaunchAgentControl.parseDisabled(system.output))
         let failed = user.exitCode != 0 || system.exitCode != 0
-        return (items, failed ? "Não deu para ler o que está ligado ou desligado. O estado mostrado pode estar errado." : nil)
+        return (items, failed ? L("Não deu para ler o que está ligado ou desligado. O estado mostrado pode estar errado.") : nil)
     }
 
     static func plists(in directory: URL, kind: StartupItemKind, states: [String: Bool], movedAside: Bool = false) -> [StartupItem] {
@@ -133,8 +133,8 @@ actor StartupItemsScanner {
     static func automationMessage(_ output: String) -> String {
         // -1743: the user said no to "Nebula wants to control System Events".
         if output.contains("-1743") {
-            return "O Nebula não tem permissão para ver os itens de login. Nos Ajustes, vá em Privacidade e Segurança, Automação, e ligue System Events no Nebula."
+            return L("O Nebula não tem permissão para ver os itens de login. Nos Ajustes, vá em Privacidade e Segurança, Automação, e ligue System Events no Nebula.")
         }
-        return "Os itens de login não responderam. \(output.trimmingCharacters(in: .whitespacesAndNewlines))"
+        return L("Os itens de login não responderam. \(output.trimmingCharacters(in: .whitespacesAndNewlines))")
     }
 }

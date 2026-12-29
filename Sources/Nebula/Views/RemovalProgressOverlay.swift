@@ -39,12 +39,12 @@ struct RemovalProgressOverlay: View {
                     }
                 }
                 .frame(height: 6)
-                Text("\(step) de \(total)").font(.caption2).foregroundStyle(.secondary)
+                Text(L("\(step) de \(total)")).font(.caption2).foregroundStyle(.secondary)
             }
             .frame(maxWidth: 260)
 
             if let onCancel {
-                Button("Cancelar", action: onCancel)
+                Button(L("Cancelar"), action: onCancel)
                     .buttonStyle(.glass)
                     .keyboardShortcut(.cancelAction)
             }

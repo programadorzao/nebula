@@ -303,7 +303,7 @@ struct UsageBar: View {
         .frame(height: height)
         .animation(.easeOut(duration: 0.4), value: fraction)
         .accessibilityElement()
-        .accessibilityLabel("Espaço usado")
+        .accessibilityLabel(L("Espaço usado"))
         .accessibilityValue("\(Int((fraction * 100).rounded()))%")
     }
 }
@@ -326,14 +326,14 @@ struct UsageRing: View {
             VStack(spacing: 0) {
                 Text("\(Int((fraction * 100).rounded()))%")
                     .font(.system(size: size * 0.24, weight: .bold, design: .rounded).monospacedDigit())
-                Text("usado").font(.system(size: max(9, size * 0.11))).foregroundStyle(.secondary)
+                Text(L("usado")).font(.system(size: max(9, size * 0.11))).foregroundStyle(.secondary)
             }
         }
         .padding(size * 0.055)
         .frame(width: size, height: size)
         .animation(.easeOut(duration: 0.5), value: fraction)
         .accessibilityElement()
-        .accessibilityLabel("Espaço usado")
+        .accessibilityLabel(L("Espaço usado"))
         .accessibilityValue("\(Int((fraction * 100).rounded()))%")
     }
 }

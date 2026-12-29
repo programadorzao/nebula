@@ -8,7 +8,11 @@ enum ByteFormat {
     }()
 
     static func string(_ bytes: Int64) -> String {
-        formatter.string(fromByteCount: bytes)
+        // The formatter only speaks the Mac's own language ("Zero KB", the
+        // decimal comma); the style takes a locale.
+        Language.current == .portuguese && Locale.current.identifier.hasPrefix("pt")
+            ? formatter.string(fromByteCount: bytes)
+            : bytes.formatted(.byteCount(style: .file).locale(Language.current.locale))
     }
 }
 
@@ -20,6 +24,7 @@ enum RelativeDateFormat {
     }()
 
     static func string(_ date: Date) -> String {
-        formatter.localizedString(for: date, relativeTo: Date())
+        formatter.locale = Language.current.locale
+        return formatter.localizedString(for: date, relativeTo: Date())
     }
 }

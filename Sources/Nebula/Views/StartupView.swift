@@ -80,35 +80,35 @@ struct StartupView: View {
                         section(.loginItem, items: model.loginItems, note: loginItemsNote)
                         section(.agent, items: model.agents.filter { $0.kind == .agent }, note: model.stateProblem)
                         section(.service, items: model.agents.filter { $0.kind == .service },
-                                note: "Valem para o Mac inteiro. Só dá para mudar nos Ajustes, com senha de administrador.")
+                                note: L("Valem para o Mac inteiro. Só dá para mudar nos Ajustes, com senha de administrador."))
                     }
                 }
                 .clipped()
             }
         }
-        .channelToolbar(title: "Itens de Login", subtitle: "O que inicia com o Mac") {
+        .channelToolbar(title: L("Itens de Login"), subtitle: L("O que inicia com o Mac")) {
             Button { openLoginItemsSettings() } label: {
-                Label("Abrir Ajustes de Itens de Início", systemImage: "gear")
+                Label(L("Abrir Ajustes de Itens de Início"), systemImage: "gear")
             }
-            .help("Abrir Ajustes de Itens de Início")
+            .help(L("Abrir Ajustes de Itens de Início"))
             Button { Task { await model.load() } } label: {
-                Label("Atualizar", systemImage: "arrow.clockwise")
+                Label(L("Atualizar"), systemImage: "arrow.clockwise")
             }
             .disabled(model.isLoadingLoginItems)
         }
         .task { await model.load() }
         .confirmationDialog(
-            "Remover \(itemToRemove?.name ?? "") dos itens de login?",
+            L("Remover \(itemToRemove?.name ?? "") dos itens de login?"),
             isPresented: Binding(get: { itemToRemove != nil }, set: { if !$0 { itemToRemove = nil } }),
             titleVisibility: .visible,
             presenting: itemToRemove
         ) { item in
-            Button("Remover", role: .destructive) { Task { await model.removeLoginItem(item) } }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Remover"), role: .destructive) { Task { await model.removeLoginItem(item) } }
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { _ in
-            Text("O app continua instalado, só deixa de abrir sozinho. Para ter de volta, adicione de novo nos Ajustes de Itens de Início.")
+            Text(L("O app continua instalado, só deixa de abrir sozinho. Para ter de volta, adicione de novo nos Ajustes de Itens de Início."))
         }
-        .alert("Atenção", isPresented: Binding(
+        .alert(L("Atenção"), isPresented: Binding(
             get: { model.errorMessage != nil },
             set: { if !$0 { model.errorMessage = nil } }
         )) {
@@ -119,8 +119,8 @@ struct StartupView: View {
     }
 
     private var loginItemsNote: String? {
-        if model.isLoadingLoginItems && model.loginItems.isEmpty { return "Procurando… O macOS pode pedir permissão para o Nebula usar o System Events." }
-        return model.loginItemsProblem ?? (model.loginItems.isEmpty ? "Nenhum app abre no login." : nil)
+        if model.isLoadingLoginItems && model.loginItems.isEmpty { return L("Procurando… O macOS pode pedir permissão para o Nebula usar o System Events.") }
+        return model.loginItemsProblem ?? (model.loginItems.isEmpty ? L("Nenhum app abre no login.") : nil)
     }
 
     @ViewBuilder
@@ -155,16 +155,16 @@ struct StartupView: View {
             }
             Spacer()
             if item.isIgnored {
-                Text("Sem identificador, o macOS ignora").font(.caption).foregroundStyle(.secondary)
+                Text(L("Sem identificador, o macOS ignora")).font(.caption).foregroundStyle(.secondary)
             } else if item.kind != .loginItem {
-                StatusPill(text: item.enabled ? "ligado" : "desligado", tint: item.enabled ? .green : .secondary)
+                StatusPill(text: item.enabled ? L("ligado") : L("desligado"), tint: item.enabled ? .green : .secondary)
             }
             if model.busyItem == item.id {
                 ProgressView().controlSize(.small)
             } else if item.kind == .loginItem {
-                Button("Remover") { itemToRemove = item }.disabled(model.busyItem != nil)
+                Button(L("Remover")) { itemToRemove = item }.disabled(model.busyItem != nil)
             } else if item.kind == .agent && !item.isIgnored {
-                Button(item.enabled ? "Desligar" : "Ligar") {
+                Button(item.enabled ? L("Desligar") : L("Ligar")) {
                     Task { await model.setEnabled(!item.enabled, item) }
                 }
                 .disabled(model.busyItem != nil)

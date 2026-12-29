@@ -18,7 +18,7 @@ struct WaitCandidate: Identifiable, Equatable {
 
     /// "filme.mov · em ~/Movies · há 12 min"
     func description(at now: Date) -> String {
-        [detail, folder.map { "em \($0)" }, "há \(WatchedProcess.durationText(now.timeIntervalSince(process.startedAt)))"]
+        [detail, folder.map { L("em \($0)") }, L("há \(WatchedProcess.durationText(now.timeIntervalSince(process.startedAt)))")]
             .compactMap { $0 }.joined(separator: " · ")
     }
 }

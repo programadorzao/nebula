@@ -52,7 +52,7 @@ final class LoginItem: ObservableObject {
     /// "fails" too; only the state it ends in matters.
     nonisolated static func problem(wanted: Bool, state: State, failure: String?) -> String? {
         guard state.isRegistered != wanted else { return nil }
-        let action = wanted ? "ligar" : "desligar"
-        return "O macOS não deixou \(action) isto." + (failure.map { " \($0)" } ?? "")
+        let action = wanted ? L("ligar") : L("desligar")
+        return L("O macOS não deixou \(action) isto.") + (failure.map { " \($0)" } ?? "")
     }
 }

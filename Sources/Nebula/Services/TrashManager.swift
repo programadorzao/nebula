@@ -27,7 +27,7 @@ struct TrashInfo {
 
 enum TrashRestoreError: LocalizedError {
     case insideTrash
-    var errorDescription: String? { "Escolha uma pasta fora da Lixeira." }
+    var errorDescription: String? { L("Escolha uma pasta fora da Lixeira.") }
 }
 
 actor TrashManager {

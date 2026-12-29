@@ -25,7 +25,7 @@ struct MenuBarView: View {
     @State private var nextEvent: (kind: PowerEventKind, date: Date)?
     @State private var freeBytes: Int64?
 
-    private let presets: [(label: String, minutes: Int?)] = [("30 min", 30), ("1 h", 60), ("2 h", 120), ("Sem limite", nil)]
+    private var presets: [(label: String, minutes: Int?)] { [("30 min", 30), ("1 h", 60), ("2 h", 120), (L("Sem limite"), nil)] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -34,8 +34,8 @@ struct MenuBarView: View {
             lockCard
             infoCard
             HStack(spacing: 8) {
-                Button("Abrir Nebula") { MainWindow.show() }
-                Button("Sair") { NSApp.terminate(nil) }
+                Button(L("Abrir Nebula")) { MainWindow.show() }
+                Button(L("Sair")) { NSApp.terminate(nil) }
             }
             .buttonStyle(MenuBarButtonStyle())
         }
@@ -64,12 +64,12 @@ struct MenuBarView: View {
             HStack(spacing: 10) {
                 Image(systemName: awake.isActive ? "cup.and.heat.waves.fill" : "cup.and.saucer").font(.title3)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Manter acordado").font(.callout.weight(.semibold))
+                    Text(L("Manter acordado")).font(.callout.weight(.semibold))
                     awakeState
                 }
                 Spacer(minLength: 0)
                 if awake.isActive {
-                    Button("Parar") { awake.stop() }.buttonStyle(MenuBarButtonStyle(fills: false))
+                    Button(L("Parar")) { awake.stop() }.buttonStyle(MenuBarButtonStyle(fills: false))
                 }
             }
             HStack(spacing: 6) {
@@ -78,7 +78,7 @@ struct MenuBarView: View {
                         .buttonStyle(MenuBarButtonStyle(accent: isChosen(preset.minutes) ? theme.accentColor : nil))
                 }
             }
-            secondary("Telas: \(awake.screenMode.statusText(externalScreenAvailable: awake.externalScreenAvailable))")
+            secondary(L("Telas: \(awake.screenMode.statusText(externalScreenAvailable: awake.externalScreenAvailable))"))
             if let notice = awake.notice {
                 warning(notice) { awake.dismissNotice() }
             }
@@ -91,10 +91,10 @@ struct MenuBarView: View {
         if awake.isActive, let end = awake.endsAt, let countdown = awake.session?.countdown(at: now) {
             HStack(spacing: 4) {
                 Text(timerInterval: countdown, countsDown: true).font(.callout.monospacedDigit())
-                secondary("até \(ShortWhen.text(end, now: now))")
+                secondary(L("até \(ShortWhen.text(end, now: now))"))
             }
         } else {
-            secondary(awake.isActive ? "Ligado, sem limite" : "Desligado")
+            secondary(awake.isActive ? L("Ligado, sem limite") : L("Desligado"))
         }
         if let label = awake.label { secondary(label) }
     }
@@ -107,9 +107,9 @@ struct MenuBarView: View {
         card {
             HStack(spacing: 10) {
                 Image(systemName: "sunrise").font(.title3)
-                Text("Mac \(MenuBarStatus.scheduledText(wake.endsAt, now: Date()))").font(.callout)
+                Text(L("Mac \(MenuBarStatus.scheduledText(wake.endsAt, now: Date()))")).font(.callout)
                 Spacer(minLength: 0)
-                Button("Encerrar") { awake.endScheduledWake() }.buttonStyle(MenuBarButtonStyle(fills: false))
+                Button(L("Encerrar")) { awake.endScheduledWake() }.buttonStyle(MenuBarButtonStyle(fills: false))
             }
         }
     }
@@ -118,7 +118,7 @@ struct MenuBarView: View {
 
     private var lockCard: some View {
         card {
-            Text("Bloqueios").font(.callout.weight(.semibold))
+            Text(L("Bloqueios")).font(.callout.weight(.semibold))
             if center.isLocked {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
@@ -127,7 +127,7 @@ struct MenuBarView: View {
                     }
                     Spacer(minLength: 0)
                     if LockPlan.offersButton(center.active) {
-                        Button("Desbloquear") { center.unlockAll() }.buttonStyle(MenuBarButtonStyle(fills: false))
+                        Button(L("Desbloquear")) { center.unlockAll() }.buttonStyle(MenuBarButtonStyle(fills: false))
                     }
                 }
             } else {
@@ -142,14 +142,14 @@ struct MenuBarView: View {
                         }
                         .buttonStyle(MenuBarButtonStyle())
                         .disabled(!allowed)
-                        .help(allowed ? mode.subtitle : "Precisa da permissão de Acessibilidade")
+                        .help(allowed ? mode.subtitle : L("Precisa da permissão de Acessibilidade"))
                     }
                 }
                 if !center.hasPermission {
                     HStack {
-                        secondary("Teclado, Mouse e Geral precisam da permissão de Acessibilidade.")
+                        secondary(L("Teclado, Mouse e Geral precisam da permissão de Acessibilidade."))
                         Spacer(minLength: 0)
-                        Button("Abrir Ajustes") { SystemSettings.openAccessibility() }
+                        Button(L("Abrir Ajustes")) { SystemSettings.openAccessibility() }
                             .buttonStyle(MenuBarButtonStyle(fills: false))
                     }
                 }
@@ -164,9 +164,9 @@ struct MenuBarView: View {
 
     private var infoCard: some View {
         card {
-            infoRow("bolt.badge.clock", "Próximo evento",
-                    nextEvent.map { "\($0.kind.title) \(ShortWhen.text($0.date, now: Date(), sayToday: true))" } ?? "Nada agendado")
-            infoRow("internaldrive", "Espaço livre", freeBytes.map(ByteFormat.string) ?? "…")
+            infoRow("bolt.badge.clock", L("Próximo evento"),
+                    nextEvent.map { "\($0.kind.title) \(ShortWhen.text($0.date, now: Date(), sayToday: true))" } ?? L("Nada agendado"))
+            infoRow("internaldrive", L("Espaço livre"), freeBytes.map(ByteFormat.string) ?? "…")
         }
     }
 
@@ -202,7 +202,7 @@ struct MenuBarView: View {
             Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
             secondary(text)
             Spacer(minLength: 0)
-            Button("Entendi", action: dismiss).buttonStyle(MenuBarButtonStyle(fills: false))
+            Button(L("Entendi"), action: dismiss).buttonStyle(MenuBarButtonStyle(fills: false))
         }
     }
 }

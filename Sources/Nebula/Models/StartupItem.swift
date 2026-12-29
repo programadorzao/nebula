@@ -7,9 +7,9 @@ enum StartupItemKind: String {
 
     var title: String {
         switch self {
-        case .loginItem: return "Item de login"
-        case .agent: return "Agente em segundo plano"
-        case .service: return "Serviço do sistema"
+        case .loginItem: return L("Item de login")
+        case .agent: return L("Agente em segundo plano")
+        case .service: return L("Serviço do sistema")
         }
     }
 }

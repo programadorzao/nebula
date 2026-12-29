@@ -1,0 +1,2 @@
+NSAppleEventsUsageDescription = "Para desinstalar apps, o Nebula pede ao Finder/System Events para movê-los para a Lixeira.";
+NSSystemAdministrationUsageDescription = "Algumas ações do Tune-up (liberar memória, limpar DNS, reindexar o Spotlight) pedem a senha de administrador do macOS.";

@@ -22,7 +22,7 @@ struct OpenAppsView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .channelToolbar(title: "Apps abertos", subtitle: "Veja o que está pesando e feche o que não precisa.")
+        .channelToolbar(title: L("Apps abertos"), subtitle: L("Veja o que está pesando e feche o que não precisa."))
         .task {
             await model.refresh()
             // The second reading, which brings the processor, comes sooner.
@@ -39,19 +39,19 @@ struct OpenAppsView: View {
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in
             Task { await model.refresh() }
         }
-        .confirmationDialog("Forçar o \(toForce?.name ?? "app") a fechar?", isPresented: Binding(get: { toForce != nil }, set: { if !$0 { toForce = nil } }),
+        .confirmationDialog(L("Forçar o \(toForce?.name ?? "app") a fechar?"), isPresented: Binding(get: { toForce != nil }, set: { if !$0 { toForce = nil } }),
                             titleVisibility: .visible, presenting: toForce) { app in
-            Button("Forçar", role: .destructive) { model.force(app) }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Forçar"), role: .destructive) { model.force(app) }
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { _ in
-            Text("Ele fecha na hora, sem perguntar nada. O que não foi salvo se perde.")
+            Text(L("Ele fecha na hora, sem perguntar nada. O que não foi salvo se perde."))
         }
-        .confirmationDialog("Fechar \(toEnd?.name ?? "o processo")?", isPresented: Binding(get: { toEnd != nil }, set: { if !$0 { toEnd = nil } }),
+        .confirmationDialog(L("Fechar \(toEnd?.name ?? L("o processo"))?"), isPresented: Binding(get: { toEnd != nil }, set: { if !$0 { toEnd = nil } }),
                             titleVisibility: .visible, presenting: toEnd) { process in
-            Button("Fechar", role: .destructive) { model.close(process) }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Fechar"), role: .destructive) { model.close(process) }
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { _ in
-            Text("Não é um app, então ele não pergunta se você quer salvar. O que ele estiver fazendo para.")
+            Text(L("Não é um app, então ele não pergunta se você quer salvar. O que ele estiver fazendo para."))
         }
     }
 
@@ -66,11 +66,11 @@ struct OpenAppsView: View {
         let heaviest = apps.max { $0.memory < $1.memory }
         let open = apps.filter { $0.kind == .window }.count
         let details = [
-            open == 1 ? "1 app aberto" : "\(open) apps abertos",
-            heaviest.map { "o que mais pesa é \($0.name), com \(Self.memoryText($0.memory))" },
+            open == 1 ? L("1 app aberto") : L("\(open) apps abertos"),
+            heaviest.map { L("o que mais pesa é \($0.name), com \(Self.memoryText($0.memory))") },
         ].compactMap { $0 }.joined(separator: " · ")
-        let title = model.memory.map { "\(Self.memoryText($0.used)) de \(Self.memoryText($0.total))" } ?? "Memória"
-        return HeroCard(eyebrow: "Memória em uso", title: title, details: [details], info: .openApps) {
+        let title = model.memory.map { L("\(Self.memoryText($0.used)) de \(Self.memoryText($0.total))") } ?? L("Memória")
+        return HeroCard(eyebrow: L("Memória em uso"), title: title, details: [details], info: .openApps) {
             GlossyOrb(systemImage: "memorychip", size: 76)
         } trailing: { EmptyView() }
     }
@@ -82,17 +82,17 @@ struct OpenAppsView: View {
         return VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    SectionTitle("Abertos agora", info: .closingApps)
+                    SectionTitle(L("Abertos agora"), info: .closingApps)
                     Spacer()
-                    Text("Ordenar por").font(.callout).foregroundStyle(.secondary)
-                    Picker("Ordenar por", selection: $model.sort) {
+                    Text(L("Ordenar por")).font(.callout).foregroundStyle(.secondary)
+                    Picker(L("Ordenar por"), selection: $model.sort) {
                         ForEach(OpenAppSort.allCases) { Text($0.title).tag($0) }
                     }
                     .labelsHidden()
                     .fixedSize()
                 }
                 if windows.isEmpty {
-                    Text("Nenhum app aberto além do Nebula.").font(.callout).foregroundStyle(.secondary)
+                    Text(L("Nenhum app aberto além do Nebula.")).font(.callout).foregroundStyle(.secondary)
                 }
                 ForEach(windows) { row($0) }
             }
@@ -101,7 +101,7 @@ struct OpenAppsView: View {
             let processes = apps.filter { $0.kind == .process }
             if !processes.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionTitle("Processos pesados", info: .heavyProcesses)
+                    SectionTitle(L("Processos pesados"), info: .heavyProcesses)
                     ForEach(processes) { row($0) }
                 }
                 .nebulaCard()
@@ -109,7 +109,7 @@ struct OpenAppsView: View {
 
             if !background.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    SectionTitle("Em segundo plano", info: .backgroundApps)
+                    SectionTitle(L("Em segundo plano"), info: .backgroundApps)
                     ForEach(background) { row($0) }
                 }
                 .nebulaCard()
@@ -138,24 +138,24 @@ struct OpenAppsView: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 12)
-            number(Self.memoryText(app.memory), "memória", width: 84)
-            number(app.cpu.map { "\(Int($0.rounded()))%" } ?? "…", "processador", width: 76)
+            number(Self.memoryText(app.memory), L("memória"), width: 84)
+            number(app.cpu.map { "\(Int($0.rounded()))%" } ?? "…", L("processador"), width: 76)
             HStack(spacing: 8) {
                 if isClosing && !refused {
                     ProgressView().controlSize(.small)
-                    Text("Fechando…").font(.callout).foregroundStyle(.secondary)
+                    Text(L("Fechando…")).font(.callout).foregroundStyle(.secondary)
                 } else {
                     if refused && app.kind != .process {
-                        Button("Mostrar") { model.show(app) }
+                        Button(L("Mostrar")) { model.show(app) }
                     } else if app.kind == .process {
-                        Button("Fechar") { toEnd = app }
-                            .help("Pede para o processo terminar. Pede confirmação.")
+                        Button(L("Fechar")) { toEnd = app }
+                            .help(L("Pede para o processo terminar. Pede confirmação."))
                     } else {
-                        Button("Fechar") { model.close(app) }
-                            .help("Fecha normalmente. Se tiver algo para salvar, o app pergunta.")
+                        Button(L("Fechar")) { model.close(app) }
+                            .help(L("Fecha normalmente. Se tiver algo para salvar, o app pergunta."))
                     }
-                    Button("Forçar") { toForce = app }
-                        .help("Para quando o app travou. Pede confirmação.")
+                    Button(L("Forçar")) { toForce = app }
+                        .help(L("Para quando o app travou. Pede confirmação."))
                 }
             }
             .buttonStyle(.bordered)
@@ -176,16 +176,16 @@ struct OpenAppsView: View {
     }
 
     private func refusedText(_ app: OpenApp) -> String {
-        app.kind == .process ? "Não fechou. Se quiser mesmo, force." : "Não fechou. Pode estar perguntando se você quer salvar."
+        app.kind == .process ? L("Não fechou. Se quiser mesmo, force.") : L("Não fechou. Pode estar perguntando se você quer salvar.")
     }
 
     private func openedText(_ app: OpenApp) -> String {
-        let time = app.openedAt.map { "aberto há \(WatchedProcess.durationText(Date().timeIntervalSince($0)))" }
+        let time = app.openedAt.map { L("aberto há \(WatchedProcess.durationText(Date().timeIntervalSince($0)))") }
         return [app.detail, time].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// Memory counts in powers of two, unlike disks: a 16 GB Mac says 16 GB.
     private static func memoryText(_ bytes: Int64) -> String {
-        bytes.formatted(.byteCount(style: .memory))
+        bytes.formatted(.byteCount(style: .memory).locale(Language.current.locale))
     }
 }

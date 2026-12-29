@@ -1,44 +1,44 @@
 # Nebula
 
-Utilitário de manutenção para macOS, feito em Swift e SwiftUI: libera espaço,
-mostra o que está pesando, mantém o Mac acordado, agenda ligar e desligar e
-mais. Grátis, sem anúncios, sem conta e sem telemetria.
+[Português](README.pt-BR.md)
 
-*A free, open source macOS maintenance app written in SwiftUI. The interface is
-in Brazilian Portuguese.*
+A maintenance app for macOS, written in Swift and SwiftUI: it frees up space,
+shows what is slowing the Mac down, keeps it awake, schedules when it turns on
+and shuts down, and more. Free, with no ads, no account and no telemetry.
 
-![Tela de Início](docs/img/inicio.png)
+In English and Brazilian Portuguese: it follows the Mac's language, and you can
+change it in Settings.
 
-## O que tem
+![Home screen](docs/img/home.png)
 
-- **Início**: painel com o scan de lixo, espaço em disco, energia e atalhos
-- **Lixo do Sistema**: caches, logs, backups de dispositivo, downloads
-  incompletos, instaladores, artefatos de projeto, cache do Xcode
-- **Grandes e Antigos**: arquivos grandes/parados, com filtro por tipo e idade
-- **Duplicados**: comparação por hash, conferida de novo na hora de remover
-- **Desinstalador**: remove um app e o que ele deixou pelo `~/Library`
-- **Apps abertos**: memória e processador de cada app e de processos pesados,
-  fechar ou forçar
-- **Itens de Login**: login items e LaunchAgents/LaunchDaemons
-- **Lupa de Espaço**: navegação pasta a pasta por tamanho
-- **Discos**: volumes montados, ejetar, lixo específico de disco externo
-- **Lixeira**: ver, restaurar e esvaziar
-- **Tune-up**: 8 ações de manutenção
-- **Manter acordado**: por tempo, até uma hora ou até um app ou comando
-  terminar; só a tela externa
-- **Agendamento**: ligar, dormir e desligar, com pausas e feriados
-- **Tampa mágica**: com uma segunda tela, abaixar a tampa apaga a do Mac
-- **Bloqueios**: teclado, mouse e tela, para limpar o Mac
+## What's in it
 
-Também há widgets, um painel na barra de menus e a opção de abrir ao iniciar o Mac.
+- **Home**: junk scan, disk space, power and shortcuts at a glance
+- **System Junk**: caches, logs, device backups, incomplete downloads,
+  installers, project artifacts, Xcode cache
+- **Large & Old**: large or unused files, filtered by kind and age
+- **Duplicates**: compared by hash, and checked again when removing
+- **Uninstaller**: removes an app and what it left in `~/Library`
+- **Open Apps**: memory and processor of each app and of heavy processes, close
+  or force
+- **Login Items**: login items and LaunchAgents/LaunchDaemons
+- **Space Map**: browse folder by folder, by size
+- **Disks**: mounted volumes, eject, junk specific to external disks
+- **Trash**: look inside, restore and empty
+- **Tune-up**: 8 maintenance actions
+- **Keep Awake**: for a while, until a time or until an app or command finishes;
+  external screen only
+- **Schedule**: turn on, sleep and shut down, with pauses and Brazilian holidays
+- **Magic Lid**: with a second screen, lowering the lid turns off the Mac's own
+- **Locks**: keyboard, mouse and screen, to clean the Mac
 
-Não há canal de Atualizador — checar atualizações de apps de terceiros (App
-Store, Homebrew, GitHub Releases) ficou fora de escopo.
+There are also widgets, a panel in the menu bar and the option to open when the
+Mac starts.
 
-## Instalar
+## Install
 
-Precisa do **macOS 26** ou mais novo e do **Xcode 26** ou mais novo. Ainda não
-há versão pronta para baixar: você compila no seu Mac.
+You need **macOS 26** or later and **Xcode 26** or later. There is no ready-made
+download yet: you build it on your Mac.
 
 ```bash
 git clone https://github.com/programadorzao/nebula.git
@@ -48,55 +48,56 @@ cp -R dist/Nebula.app /Applications/
 open /Applications/Nebula.app
 ```
 
-Para atualizar, feche o Nebula e apague o `/Applications/Nebula.app` antigo
-antes de copiar o novo.
+To update, quit Nebula and delete the old `/Applications/Nebula.app` before
+copying the new one.
 
-**Certificado:** o script usa seu certificado *Apple Development*, se houver um.
-Dá para criar com uma conta Apple grátis, no Xcode, em Settings › Accounts ›
-Manage Certificates. Sem ele o app é assinado de forma provisória: os widgets
-podem não funcionar e as permissões precisam ser dadas de novo a cada build.
-Para escolher entre vários, coloque o nome ou o SHA-1 em
-`Scripts/signing.local`.
+**Certificate:** the script uses your *Apple Development* certificate, if you
+have one. You can create it with a free Apple account, in Xcode, under
+Settings › Accounts › Manage Certificates. Without it the app is signed ad hoc:
+widgets may not work, and permissions have to be granted again after each build.
+To choose between several, put the name or the SHA-1 in `Scripts/signing.local`.
 
-**Permissões:** *Acesso Total ao Disco* serve para a Lixeira e para medir o
-disco inteiro, e *Acessibilidade* serve para os bloqueios.
+**Permissions:** *Full Disk Access* is for the Trash and for measuring the whole
+disk, and *Accessibility* is for the locks.
 
-## Segurança
+## Safety
 
-- Tudo que pode ser perdido vai para a Lixeira por padrão; apagar
-  permanentemente é uma opção explícita, nunca o padrão.
-- Toda remoção pede confirmação antes de executar.
-- Ações do Tune-up que precisam de privilégio de administrador usam o diálogo
-  nativo do macOS (`osascript … with administrator privileges`); o app nunca
-  lê nem guarda a senha.
-- Mesmo assim, o Nebula remove arquivos. Leia a lista antes de confirmar e
-  mantenha um backup. Ele vem sem garantia (veja a [licença](LICENSE)).
-- Algumas funções usam recursos do macOS sem documentação pública, como o
-  brilho da tela interna e o sensor da tampa. Uma atualização do sistema pode
-  quebrá-las.
+- Anything that can be lost goes to the Trash by default; deleting permanently
+  is an explicit choice, never the default.
+- Every removal asks for confirmation first.
+- Tune-up actions that need administrator rights use the native macOS dialog
+  (`osascript … with administrator privileges`); the app never reads or stores
+  the password.
+- Even so, Nebula removes files. Read the list before confirming and keep a
+  backup. It comes with no warranty (see the [license](LICENSE)).
+- Some features use parts of macOS with no public documentation, such as the
+  brightness of the built-in screen and the lid sensor. A system update may
+  break them.
 
-## Desenvolver
+## Develop
 
 ```bash
 swift run
 ```
 
-### Conferir sem abrir o app
+### Check it without opening the app
 
 ```bash
 swift build
-.build/debug/Nebula --check all            # regras: o que é removido, quando uma sessão acaba…
-.build/debug/Nebula --launch-check         # abre a janela por uns 16 s e confere se ela responde
-.build/debug/Nebula --render telas home    # desenha telas em PNG; aceita accent=RRGGBB e scheme=light
+.build/debug/Nebula --check all            # the rules: what gets removed, when a session ends…
+.build/debug/Nebula --launch-check         # opens the window for about 16 s and checks that it responds
+.build/debug/Nebula --render screens home  # draws screens to PNG; takes accent=RRGGBB, scheme=light and --language en
 ```
 
-O código fica em `Sources/Nebula`: `Models`, `Services`, `Views`, `Support` e
-`Checks` (as verificações do `--check`). Os widgets ficam em `Widgets`. Não há
-dependências de terceiros.
+The code is in `Sources/Nebula`: `Models`, `Services`, `Views`, `Support`,
+`Language` and `Checks` (what `--check` runs). The widgets are in `Widgets`.
+There are no third-party dependencies.
 
-Textos da interface são em português simples; comentários no código, em inglês.
-Rode `--check all` e `--launch-check` antes de mandar um pull request.
+Interface texts are written in Portuguese, inside `L("…")`, and translated in
+`Sources/Nebula/Language/English.swift`. `--check language` tells you what is
+missing. To add a language, see the top of `Language.swift`. Comments are in
+English. Run `--check all` and `--launch-check` before sending a pull request.
 
-## Licença
+## License
 
 [MIT](LICENSE)

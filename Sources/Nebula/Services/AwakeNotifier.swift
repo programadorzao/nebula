@@ -24,7 +24,7 @@ final class AwakeNotifier: NSObject, UNUserNotificationCenterDelegate {
     func send(_ text: String) {
         guard let center else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Manter acordado"
+        content.title = L("Manter acordado")
         content.body = text
         content.sound = .default
         center.add(UNNotificationRequest(identifier: "awake.untilDone", content: content, trigger: nil))

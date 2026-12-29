@@ -59,11 +59,11 @@ final class TrashViewModel: ObservableObject {
         let count = result.succeeded.count
         let size = ByteFormat.string(result.succeeded.reduce(0) { $0 + (sizes[$1] ?? 0) })
         var parts: [String] = []
-        if count > 0 || result.failures.isEmpty { parts.append("\(TrashView.count(count)) \(count == 1 ? "apagado" : "apagados") (\(size)).") }
+        if count > 0 || result.failures.isEmpty { parts.append("\(TrashView.count(count)) \(count == 1 ? L("apagado") : L("apagados")) (\(size)).") }
         if result.hasFailures {
-            parts.append("\(TrashView.count(result.failures.count)) não \(result.failures.count == 1 ? "pôde ser apagado" : "puderam ser apagados"): o motivo está em cada um.")
+            parts.append(L("\(TrashView.count(result.failures.count)) não \(result.failures.count == 1 ? L("pôde ser apagado") : L("puderam ser apagados")): o motivo está em cada um."))
         }
-        if result.cancelled { parts.append("Você cancelou, e o resto ficou na Lixeira.") }
+        if result.cancelled { parts.append(L("Você cancelou, e o resto ficou na Lixeira.")) }
         return parts.joined(separator: " ")
     }
 
@@ -72,8 +72,8 @@ final class TrashViewModel: ObservableObject {
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.canCreateDirectories = true
-        panel.prompt = "Restaurar aqui"
-        panel.message = "Escolha para onde vai \"\(item.url.lastPathComponent)\". O macOS não informa aos apps de onde ele saiu."
+        panel.prompt = L("Restaurar aqui")
+        panel.message = L("Escolha para onde vai \"\(item.url.lastPathComponent)\". O macOS não informa aos apps de onde ele saiu.")
         guard panel.runModal() == .OK, let folder = panel.url else { return }
         failures[item.id] = nil
         message = nil
@@ -84,8 +84,8 @@ final class TrashViewModel: ObservableObject {
                 FileRemover.announce(BulkRemovalResult(succeeded: [item.url]))
                 LensStore.shared.contentsChanged(at: destination)
                 message = destination.lastPathComponent == item.url.lastPathComponent
-                    ? "\"\(destination.lastPathComponent)\" foi restaurado em \(folder.path)."
-                    : "Já existia um item com esse nome em \(folder.path), então ele foi restaurado como \"\(destination.lastPathComponent)\"."
+                    ? L("\"\(destination.lastPathComponent)\" foi restaurado em \(folder.path).")
+                    : L("Já existia um item com esse nome em \(folder.path), então ele foi restaurado como \"\(destination.lastPathComponent)\".")
             } catch {
                 failures[item.id] = error is TrashRestoreError ? error.localizedDescription : RemovalReason.text(error, url: item.url)
             }
@@ -99,7 +99,7 @@ struct TrashView: View {
     @State private var showConfirm = false
     @State private var pendingDelete: TrashItem?
 
-    static func count(_ n: Int) -> String { n == 1 ? "1 item" : "\(n) itens" }
+    static func count(_ n: Int) -> String { n == 1 ? L("1 item") : L("\(n) itens") }
 
     private var totalText: String { "\(Self.count(model.items.count)), \(ByteFormat.string(model.info?.totalSize ?? 0))" }
 
@@ -115,10 +115,10 @@ struct TrashView: View {
                 } else {
                     let hidden = (info.hasAccess ? [] : ["Macintosh HD"]) + info.unreadableDisks
                     if !hidden.isEmpty {
-                        notice("O macOS não deixou ver a Lixeira de: \(hidden.joined(separator: ", ")).", systemImage: "lock.fill")
+                        notice(L("O macOS não deixou ver a Lixeira de: \(hidden.joined(separator: ", "))."), systemImage: "lock.fill")
                     }
                     if info.items.isEmpty {
-                        EmptyState(systemImage: "trash", title: "Lixeira vazia", message: "Nada para esvaziar.")
+                        EmptyState(systemImage: "trash", title: L("Lixeira vazia"), message: L("Nada para esvaziar."))
                     } else {
                         list(info.items)
                     }
@@ -127,14 +127,14 @@ struct TrashView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .removalOverlay(isActive: model.isRemoving, title: "Apagando…", itemName: model.currentName,
+        .removalOverlay(isActive: model.isRemoving, title: L("Apagando…"), itemName: model.currentName,
                         step: model.step, total: model.total, onCancel: model.cancel)
-        .channelToolbar(title: "Lixeira", subtitle: model.items.isEmpty ? nil : totalText) {
+        .channelToolbar(title: L("Lixeira"), subtitle: model.items.isEmpty ? nil : totalText) {
             Button { Task { await model.load() } } label: {
-                Label("Atualizar", systemImage: "arrow.clockwise")
+                Label(L("Atualizar"), systemImage: "arrow.clockwise")
             }
             .disabled(model.isRemoving || model.isLoading)
-            Button("Esvaziar Lixeira") { showConfirm = true }
+            Button(L("Esvaziar Lixeira")) { showConfirm = true }
                 .buttonStyle(.glassProminent)
                 .disabled(model.items.isEmpty || model.isRemoving || model.isLoading)
         }
@@ -148,22 +148,22 @@ struct TrashView: View {
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didUnmountNotification)) { _ in
             Task { await model.load() }
         }
-        .confirmationDialog("Apagar para sempre tudo que está na Lixeira (\(totalText))?", isPresented: $showConfirm, titleVisibility: .visible) {
-            Button("Esvaziar Lixeira", role: .destructive) { model.delete(model.items) }
-            Button("Cancelar", role: .cancel) {}
+        .confirmationDialog(L("Apagar para sempre tudo que está na Lixeira (\(totalText))?"), isPresented: $showConfirm, titleVisibility: .visible) {
+            Button(L("Esvaziar Lixeira"), role: .destructive) { model.delete(model.items) }
+            Button(L("Cancelar"), role: .cancel) {}
         } message: {
-            Text((diskNames.isEmpty ? "" : "Inclui a Lixeira de: \(diskNames.joined(separator: ", ")). ") + "Isso não pode ser desfeito.")
+            Text((diskNames.isEmpty ? "" : L("Inclui a Lixeira de: \(diskNames.joined(separator: ", ")). ")) + L("Isso não pode ser desfeito."))
         }
         .confirmationDialog(
-            pendingDelete.map { "Apagar \"\($0.url.lastPathComponent)\" para sempre?" } ?? "",
+            pendingDelete.map { L("Apagar \"\($0.url.lastPathComponent)\" para sempre?") } ?? "",
             isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
             titleVisibility: .visible,
             presenting: pendingDelete
         ) { item in
-            Button("Apagar (\(ByteFormat.string(item.size)))", role: .destructive) { model.delete([item]) }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Apagar (\(ByteFormat.string(item.size)))"), role: .destructive) { model.delete([item]) }
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { _ in
-            Text("Isso não pode ser desfeito.")
+            Text(L("Isso não pode ser desfeito."))
         }
     }
 
@@ -174,10 +174,10 @@ struct TrashView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
                     if let disk = item.diskName {
-                        Text("No disco \(disk)").font(.caption).foregroundStyle(.secondary)
+                        Text(L("No disco \(disk)")).font(.caption).foregroundStyle(.secondary)
                     }
                     if let reason = model.failures[item.id] {
-                        Text("Não deu certo: \(reason)").font(.caption).foregroundStyle(.orange)
+                        Text(L("Não deu certo: \(reason)")).font(.caption).foregroundStyle(.orange)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -185,18 +185,18 @@ struct TrashView: View {
                 Text(ByteFormat.string(item.size)).foregroundStyle(.secondary)
                 Button { model.restore(item) } label: { Image(systemName: "arrow.uturn.backward") }
                     .buttonStyle(.plain)
-                    .help("Restaurar…")
-                    .accessibilityLabel("Restaurar \(item.url.lastPathComponent)")
+                    .help(L("Restaurar…"))
+                    .accessibilityLabel(L("Restaurar \(item.url.lastPathComponent)"))
                 Button { pendingDelete = item } label: { Image(systemName: "xmark.bin") }
                     .buttonStyle(.plain)
-                    .help("Apagar para sempre…")
-                    .accessibilityLabel("Apagar \(item.url.lastPathComponent)")
+                    .help(L("Apagar para sempre…"))
+                    .accessibilityLabel(L("Apagar \(item.url.lastPathComponent)"))
             }
             .contextMenu {
-                Button("Restaurar…") { model.restore(item) }
-                Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
+                Button(L("Restaurar…")) { model.restore(item) }
+                Button(L("Mostrar no Finder")) { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
                 Divider()
-                Button("Apagar…", role: .destructive) { pendingDelete = item }
+                Button(L("Apagar…"), role: .destructive) { pendingDelete = item }
             }
         }
         .scrollContentBackground(.hidden)
@@ -215,15 +215,15 @@ struct TrashView: View {
     private var noAccessView: some View {
         EmptyState(
             systemImage: "lock.fill",
-            title: "Sem Acesso Total ao Disco",
-            message: "O macOS só mostra o que tem na Lixeira para apps com essa permissão. Sem ela, o Nebula não sabe o que tem dentro."
+            title: L("Sem Acesso Total ao Disco"),
+            message: L("O macOS só mostra o que tem na Lixeira para apps com essa permissão. Sem ela, o Nebula não sabe o que tem dentro.")
         ) {
-            Button("Abrir Ajustes do Sistema") { SystemSettings.openFullDiskAccess() }
+            Button(L("Abrir Ajustes do Sistema")) { SystemSettings.openFullDiskAccess() }
                 .buttonStyle(.glassProminent)
-            Text("\(SystemSettings.fullDiskAccessSteps) Depois toque em Atualizar aqui.")
+            Text(L("\(SystemSettings.fullDiskAccessSteps) Depois toque em Atualizar aqui."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
-            Button("Atualizar") { Task { await model.load() } }
+            Button(L("Atualizar")) { Task { await model.load() } }
         }
     }
 }

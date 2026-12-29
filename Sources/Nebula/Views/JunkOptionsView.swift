@@ -20,7 +20,7 @@ struct JunkOptionsView: View {
             Divider()
             HStack {
                 Spacer()
-                Button("Concluído") { dismiss() }
+                Button(L("Concluído")) { dismiss() }
                     .buttonStyle(.glassProminent)
                     .keyboardShortcut(.defaultAction)
             }
@@ -31,24 +31,24 @@ struct JunkOptionsView: View {
 
     private var foldersSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Pastas de projetos").font(.headline)
-            Text("O Nebula procura nelas o que um build recria: node_modules, .build, .next, .turbo, target e parecidos.")
+            Text(L("Pastas de projetos")).font(.headline)
+            Text(L("O Nebula procura nelas o que um build recria: node_modules, .build, .next, .turbo, target e parecidos."))
                 .font(.caption).foregroundStyle(.secondary)
 
             if store.projectFolders.isEmpty {
-                Text("Nenhuma pasta escolhida.").font(.callout).foregroundStyle(.secondary)
+                Text(L("Nenhuma pasta escolhida.")).font(.callout).foregroundStyle(.secondary)
             }
             ForEach(store.projectFolders, id: \.self) { folder in
-                row(folder.path, note: FS.exists(folder) ? nil : "não encontrada", action: "Tirar da lista") {
+                row(folder.path, note: FS.exists(folder) ? nil : L("não encontrada"), action: L("Tirar da lista")) {
                     store.removeProjectFolder(folder)
                 }
             }
 
             HStack {
-                Button("Escolher pasta…", action: choose)
+                Button(L("Escolher pasta…"), action: choose)
                 let suggestions = store.preferences.suggestedFolders
                 if !suggestions.isEmpty {
-                    Menu("Sugestões") {
+                    Menu(L("Sugestões")) {
                         ForEach(suggestions, id: \.self) { folder in
                             Button(folder.lastPathComponent) { refusal = store.addProjectFolders([folder]) }
                         }
@@ -64,14 +64,14 @@ struct JunkOptionsView: View {
 
     private var neverRemoveSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Nunca remover").font(.headline)
-            Text("Estes itens não aparecem na lista nem entram na limpeza. Para incluir um, clique nele com o botão direito.")
+            Text(L("Nunca remover")).font(.headline)
+            Text(L("Estes itens não aparecem na lista nem entram na limpeza. Para incluir um, clique nele com o botão direito."))
                 .font(.caption).foregroundStyle(.secondary)
             if store.neverRemove.isEmpty {
-                Text("Nenhum item por enquanto.").font(.callout).foregroundStyle(.secondary)
+                Text(L("Nenhum item por enquanto.")).font(.callout).foregroundStyle(.secondary)
             }
             ForEach(store.neverRemove.sorted(), id: \.self) { path in
-                row(path, note: nil, action: "Voltar a mostrar") { store.setNeverRemove(path, false) }
+                row(path, note: nil, action: L("Voltar a mostrar")) { store.setNeverRemove(path, false) }
             }
         }
     }
@@ -92,8 +92,8 @@ struct JunkOptionsView: View {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.prompt = "Usar pasta"
-        panel.message = "Escolha as pastas onde ficam seus projetos."
+        panel.prompt = L("Usar pasta")
+        panel.message = L("Escolha as pastas onde ficam seus projetos.")
         guard panel.runModal() == .OK else { return }
         refusal = store.addProjectFolders(panel.urls)
     }

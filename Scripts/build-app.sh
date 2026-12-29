@@ -18,6 +18,9 @@ rm -rf "$APP_DIR"
 mkdir -p "$APP_DIR/Contents/MacOS" "$APP_DIR/Contents/Resources"
 cp "$BIN_PATH" "$APP_DIR/Contents/MacOS/Nebula"
 cp "$ROOT_DIR/Scripts/Info.plist" "$APP_DIR/Contents/Info.plist"
+# The permission questions macOS asks, in each language. The folders also tell
+# macOS which languages the app has.
+cp -R "$ROOT_DIR/Scripts/pt-BR.lproj" "$ROOT_DIR/Scripts/en.lproj" "$APP_DIR/Contents/Resources/"
 if [ -f "$ROOT_DIR/Assets/AppIcon.icns" ]; then
     cp "$ROOT_DIR/Assets/AppIcon.icns" "$APP_DIR/Contents/Resources/AppIcon.icns"
 fi
@@ -37,6 +40,7 @@ xcrun swiftc -parse-as-library -application-extension -swift-version 5 $OPT \
     -Xlinker -e -Xlinker _NSExtensionMain \
     -target "$(uname -m)-apple-macos26.0" -sdk "$(xcrun --show-sdk-path)" \
     "$ROOT_DIR/Widgets/NebulaWidgets.swift" \
+    "$ROOT_DIR"/Sources/Nebula/Language/*.swift \
     "$ROOT_DIR/Sources/Nebula/Support/SharedStore.swift" \
     "$ROOT_DIR/Sources/Nebula/Support/DiskSpace.swift" \
     "$ROOT_DIR/Sources/Nebula/Models/PowerSchedule.swift" \

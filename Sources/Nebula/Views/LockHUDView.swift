@@ -96,7 +96,7 @@ struct LockHUDView: View {
 
             if LockPlan.offersButton(center.active) {
                 Button { center.unlockAll() } label: {
-                    Text("Desbloquear").foregroundStyle(.black.opacity(0.85))
+                    Text(L("Desbloquear")).foregroundStyle(.black.opacity(0.85))
                 }
                 .buttonStyle(.glassProminent)
                 .tint(.white)

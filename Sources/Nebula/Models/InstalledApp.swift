@@ -22,10 +22,10 @@ enum AppProtection: Hashable {
 
     var explanation: String {
         switch self {
-        case .apple: return "App da Apple. O Nebula não remove apps do sistema."
-        case .nebula: return "Este é o próprio Nebula. Para remover, arraste para a Lixeira pelo Finder."
-        case .alias(let target): return "Isto é só um atalho para \(target.path). Para remover, escolha o app original."
-        case .unknownIdentifier: return "Este app não tem identificador, então não dá para saber o que é dele."
+        case .apple: return L("App da Apple. O Nebula não remove apps do sistema.")
+        case .nebula: return L("Este é o próprio Nebula. Para remover, arraste para a Lixeira pelo Finder.")
+        case .alias(let target): return L("Isto é só um atalho para \(target.path). Para remover, escolha o app original.")
+        case .unknownIdentifier: return L("Este app não tem identificador, então não dá para saber o que é dele.")
         }
     }
 }

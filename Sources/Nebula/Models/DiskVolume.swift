@@ -18,8 +18,8 @@ struct DiskVolume: Identifiable, Hashable {
     /// "155 GB livres de 494 GB, sendo 53 GB que o macOS libera quando precisar"
     /// Goes under the free space, which the screen shows in large type.
     var detailText: String {
-        let text = "de \(ByteFormat.string(space.total))"
-        return space.hasNotablePurgeable ? text + ", sendo \(ByteFormat.string(space.purgeable)) que o macOS libera quando precisar" : text
+        let text = L("de \(ByteFormat.string(space.total))")
+        return space.hasNotablePurgeable ? text + L(", sendo \(ByteFormat.string(space.purgeable)) que o macOS libera quando precisar") : text
     }
 
     static func == (a: DiskVolume, b: DiskVolume) -> Bool {

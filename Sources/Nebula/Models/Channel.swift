@@ -7,22 +7,22 @@ enum Channel: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: return "Início"
-        case .junk: return "Lixo do Sistema"
-        case .large: return "Grandes e Antigos"
-        case .duplicates: return "Duplicados"
-        case .startup: return "Itens de Login"
-        case .lens: return "Lupa de Espaço"
-        case .disks: return "Discos"
-        case .trash: return "Lixeira"
-        case .apps: return "Desinstalador"
+        case .home: return L("Início")
+        case .junk: return L("Lixo do Sistema")
+        case .large: return L("Grandes e Antigos")
+        case .duplicates: return L("Duplicados")
+        case .startup: return L("Itens de Login")
+        case .lens: return L("Lupa de Espaço")
+        case .disks: return L("Discos")
+        case .trash: return L("Lixeira")
+        case .apps: return L("Desinstalador")
         case .tuneUp: return "Tune-up"
-        case .protection: return "Bloqueios"
-        case .openApps: return "Apps abertos"
-        case .powerSchedule: return "Agendamento"
-        case .awake: return "Manter acordado"
-        case .magicLid: return "Tampa mágica"
-        case .settings: return "Configurações"
+        case .protection: return L("Bloqueios")
+        case .openApps: return L("Apps abertos")
+        case .powerSchedule: return L("Agendamento")
+        case .awake: return L("Manter acordado")
+        case .magicLid: return L("Tampa mágica")
+        case .settings: return L("Configurações")
         }
     }
 

@@ -33,7 +33,7 @@ struct DuplicateFile: Identifiable, Hashable {
 enum DuplicateKeepRule: String, CaseIterable, Identifiable {
     case oldest, newest
     var id: String { rawValue }
-    var title: String { self == .oldest ? "a mais antiga" : "a mais nova" }
+    var title: String { self == .oldest ? L("a mais antiga") : L("a mais nova") }
 
     func choose(from files: [DuplicateFile]) -> DuplicateFile.ID? {
         func isOlder(_ a: DuplicateFile, _ b: DuplicateFile) -> Bool {

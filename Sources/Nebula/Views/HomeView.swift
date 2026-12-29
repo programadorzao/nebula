@@ -17,8 +17,8 @@ final class HomeViewModel: ObservableObject {
     }
 
     var trashText: String {
-        guard let trash else { return "Medindo…" }
-        return trash.hasAccess ? ByteFormat.string(trash.totalSize) : "Sem permissão para ver"
+        guard let trash else { return L("Medindo…") }
+        return trash.hasAccess ? ByteFormat.string(trash.totalSize) : L("Sem permissão para ver")
     }
 }
 
@@ -31,29 +31,29 @@ enum HomeText {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
         let day: String
         switch days {
-        case 0: day = "hoje"
-        case 1: day = "amanhã"
-        case 2...6: day = Weekday(calendarWeekday: parts.weekday ?? 1).fullTitle.lowercased()
-        default: day = String(format: "%02d/%02d", parts.day ?? 0, parts.month ?? 0)
+        case 0: day = L("hoje")
+        case 1: day = L("amanhã")
+        case 2...6: day = Weekday(calendarWeekday: parts.weekday ?? 1).titleInSentence
+        default: day = LocalDate.text(date, "dd/MM", timeZone: calendar.timeZone)
         }
-        return "\(day) às \(time)"
+        return L("\(day) às \(time)")
     }
 
     static func awake(isActive: Bool, endsAt: Date?, now: Date = Date()) -> String {
-        guard isActive else { return "Desligado" }
-        guard let endsAt else { return "Ligado, sem limite" }
-        return "Ligado até \(when(endsAt, now: now))"
+        guard isActive else { return L("Desligado") }
+        guard let endsAt else { return L("Ligado, sem limite") }
+        return L("Ligado até \(when(endsAt, now: now))")
     }
 
     static func nextEvent(_ event: (kind: PowerEventKind, date: Date)?, now: Date = Date()) -> String {
-        guard let event else { return "Nada agendado" }
+        guard let event else { return L("Nada agendado") }
         return "\(event.kind.title) \(when(event.date, now: now))"
     }
 
     static func locks(_ active: Set<LockComponent>) -> String {
-        let names = [(LockComponent.keyboard, "teclado"), (.mouse, "mouse"), (.screen, "tela")]
+        let names = [(LockComponent.keyboard, L("teclado")), (.mouse, "mouse"), (.screen, L("tela"))]
             .filter { active.contains($0.0) }.map(\.1)
-        return names.isEmpty ? "Nada bloqueado" : "Bloqueado: " + names.joined(separator: ", ")
+        return names.isEmpty ? L("Nada bloqueado") : L("Bloqueado: ") + names.joined(separator: ", ")
     }
 }
 
@@ -80,33 +80,33 @@ struct HomeView: View {
             }
             .fixedSize(horizontal: false, vertical: true)
 
-            SectionTitle("Liberar espaço").padding(.top, 6)
+            SectionTitle(L("Liberar espaço")).padding(.top, 6)
             tiles([
                 (.junk, junkText),
                 (.trash, model.trashText),
-                (.large, "O que mais ocupa e está parado"),
-                (.duplicates, "Arquivos com o mesmo conteúdo"),
-                (.apps, "Remover um app e suas sobras"),
-                (.lens, "Navegar pasta a pasta"),
+                (.large, L("O que mais ocupa e está parado")),
+                (.duplicates, L("Arquivos com o mesmo conteúdo")),
+                (.apps, L("Remover um app e suas sobras")),
+                (.lens, L("Navegar pasta a pasta")),
             ])
 
-            SectionTitle("Cuidar do Mac").padding(.top, 6)
+            SectionTitle(L("Cuidar do Mac")).padding(.top, 6)
             tiles(columns: 2, [
-                (.openApps, "O que está pesando, e como fechar"),
+                (.openApps, L("O que está pesando, e como fechar")),
                 (.protection, HomeText.locks(protection.active)),
-                (.startup, "O que abre junto com o Mac"),
-                (.tuneUp, "Ajustes para quando algo está estranho"),
+                (.startup, L("O que abre junto com o Mac")),
+                (.tuneUp, L("Ajustes para quando algo está estranho")),
             ])
         }
         .task { await model.load() }
     }
 
     private var junkText: String {
-        if junk.isScanning { return "Escaneando…" }
-        guard junk.scannedAt != nil else { return "Caches e temporários" }
+        if junk.isScanning { return L("Escaneando…") }
+        guard junk.scannedAt != nil else { return L("Caches e temporários") }
         let totals = junk.totals
-        if totals.selected > 0 { return "\(ByteFormat.string(totals.selected)) para limpar" }
-        return totals.others > 0 ? "\(ByteFormat.string(totals.others)) para escolher" : "Nada para limpar"
+        if totals.selected > 0 { return L("\(ByteFormat.string(totals.selected)) para limpar") }
+        return totals.others > 0 ? L("\(ByteFormat.string(totals.others)) para escolher") : L("Nada para limpar")
     }
 
     // MARK: - Hero / Smart Scan
@@ -115,11 +115,11 @@ struct HomeView: View {
         let totals = junk.totals
         let isDone = junk.scannedAt != nil
         return HeroCard(
-            eyebrow: "Scan inteligente",
-            title: junk.isScanning ? "Escaneando o Mac…"
-                : !isDone ? "Quanto lixo tem no Mac?"
-                : totals.selected > 0 ? "\(ByteFormat.string(totals.selected)) de lixo"
-                : totals.others > 0 ? "Nada selecionado" : "Tudo limpo",
+            eyebrow: L("Scan inteligente"),
+            title: junk.isScanning ? L("Escaneando o Mac…")
+                : !isDone ? L("Quanto lixo tem no Mac?")
+                : totals.selected > 0 ? L("\(ByteFormat.string(totals.selected)) de lixo")
+                : totals.others > 0 ? L("Nada selecionado") : L("Tudo limpo"),
             details: heroDetails(totals, isDone: isDone)
         ) {
             if junk.isScanning {
@@ -130,18 +130,18 @@ struct HomeView: View {
         } trailing: {
             VStack(alignment: .trailing, spacing: 10) {
                 if junk.isScanning {
-                    Text("\(junk.scanStep) de \(junk.scanTotal)")
+                    Text(L("\(junk.scanStep) de \(junk.scanTotal)"))
                         .font(.callout.monospacedDigit().weight(.medium)).foregroundStyle(.white)
-                    Button("Cancelar") { junk.cancelScan() }
+                    Button(L("Cancelar")) { junk.cancelScan() }
                         .buttonStyle(HeroButtonStyle(prominent: false))
                         .keyboardShortcut(.cancelAction)
                 } else if isDone {
                     if totals.selected > 0 || totals.others > 0 {
-                        Button("Revisar e limpar") { navigate(.junk) }.buttonStyle(HeroButtonStyle())
+                        Button(L("Revisar e limpar")) { navigate(.junk) }.buttonStyle(HeroButtonStyle())
                     }
-                    Button("Escanear de novo") { junk.startScan() }.buttonStyle(HeroButtonStyle(prominent: false))
+                    Button(L("Escanear de novo")) { junk.startScan() }.buttonStyle(HeroButtonStyle(prominent: false))
                 } else {
-                    Button("Escanear agora") { junk.startScan() }.buttonStyle(HeroButtonStyle())
+                    Button(L("Escanear agora")) { junk.startScan() }.buttonStyle(HeroButtonStyle())
                 }
             }
         }
@@ -149,12 +149,12 @@ struct HomeView: View {
     }
 
     private func heroDetails(_ totals: (selected: Int64, others: Int64), isDone: Bool) -> [String] {
-        if junk.isScanning { return [junk.scanningCategory ?? "Começando…", "Só lendo o disco. Nada é apagado."] }
-        guard isDone else { return ["Procura caches, restos e temporários. Nada sai do Mac até você revisar."] }
+        if junk.isScanning { return [junk.scanningCategory ?? L("Começando…"), L("Só lendo o disco. Nada é apagado.")] }
+        guard isDone else { return [L("Procura caches, restos e temporários. Nada sai do Mac até você revisar.")] }
         var lines: [String] = []
-        if totals.selected > 0 { lines.append("Já selecionado. Revise antes de limpar.") }
-        if totals.others > 0 { lines.append("Mais \(ByteFormat.string(totals.others)) para você escolher item por item.") }
-        return lines.isEmpty ? ["Nenhum lixo do sistema encontrado."] : lines
+        if totals.selected > 0 { lines.append(L("Já selecionado. Revise antes de limpar.")) }
+        if totals.others > 0 { lines.append(L("Mais \(ByteFormat.string(totals.others)) para você escolher item por item.")) }
+        return lines.isEmpty ? [L("Nenhum lixo do sistema encontrado.")] : lines
     }
 
     // MARK: - Disk and energy
@@ -164,19 +164,19 @@ struct HomeView: View {
             HStack(spacing: 18) {
                 UsageRing(fraction: startupVolume?.space.usedFraction ?? 0)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(startupVolume?.name ?? "Disco").font(.subheadline.weight(.semibold))
+                    Text(startupVolume?.name ?? L("Disco")).font(.subheadline.weight(.semibold))
                     if let space = startupVolume?.space {
-                        Text("\(ByteFormat.string(space.free)) livres")
+                        Text(L("\(ByteFormat.string(space.free)) livres"))
                             .font(.system(size: 22, weight: .bold, design: .rounded))
                             .lineLimit(1).minimumScaleFactor(0.7)
-                        Text("de \(ByteFormat.string(space.total))").font(.caption).foregroundStyle(.secondary)
+                        Text(L("de \(ByteFormat.string(space.total))")).font(.caption).foregroundStyle(.secondary)
                         if space.hasNotablePurgeable {
-                            Text("\(ByteFormat.string(space.purgeable)) o macOS libera quando precisar")
+                            Text(L("\(ByteFormat.string(space.purgeable)) o macOS libera quando precisar"))
                                 .font(.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     } else {
-                        Text("Medindo…").font(.callout).foregroundStyle(.secondary)
+                        Text(L("Medindo…")).font(.callout).foregroundStyle(.secondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -197,7 +197,7 @@ struct HomeView: View {
                 energyRow(.powerSchedule, isOn: false, detail: HomeText.nextEvent(
                     SharedStore.upcomingEvents(from: SharedStore.appliedRules(), skipping: SharedStore.appliedSkips(), after: context.date).first, now: context.date))
                 Divider()
-                energyRow(.magicLid, isOn: magicLid.isOn, detail: magicLid.isOn ? "Ligada" : "Desligada")
+                energyRow(.magicLid, isOn: magicLid.isOn, detail: magicLid.isOn ? L("Ligada") : L("Desligada"))
             }
             .frame(maxHeight: .infinity)
         }
@@ -213,7 +213,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(channel.title).font(.subheadline.weight(.semibold))
-                        if isOn { StatusPill(text: "ligado", tint: .green) }
+                        if isOn { StatusPill(text: L("ligado"), tint: .green) }
                     }
                     Text(detail).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }

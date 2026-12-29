@@ -12,8 +12,8 @@ enum SystemSettings {
     /// only open Privacy & Security, not the exact list.
     static var fullDiskAccessSteps: String {
         hasFullDiskAccessLink
-            ? "Ligue o Nebula na lista que abrir."
-            : "Nos Ajustes, vá em Privacidade e Segurança e procure Acesso Total ao Disco."
+            ? L("Ligue o Nebula na lista que abrir.")
+            : L("Nos Ajustes, vá em Privacidade e Segurança e procure Acesso Total ao Disco.")
     }
 
     /// Opens Settings → Privacy & Security → Full Disk Access (or as close

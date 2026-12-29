@@ -15,26 +15,26 @@ enum ToolCatalog {
     /// Every channel except Home belongs to exactly one group. Home stays a
     /// standalone top-level item (it's the whole app's overview, not one
     /// tool's). Same names and order as the sections in Início.
-    static let groups: [ToolGroup] = [
+    static var groups: [ToolGroup] { [
         ToolGroup(
             id: "space",
-            title: "Liberar espaço",
+            title: L("Liberar espaço"),
             systemImage: "wand.and.sparkles",
             channels: [.junk, .trash, .large, .duplicates, .apps, .lens, .disks]
         ),
         ToolGroup(
             id: "care",
-            title: "Cuidar do Mac",
+            title: L("Cuidar do Mac"),
             systemImage: "shield",
             channels: [.openApps, .protection, .startup, .tuneUp]
         ),
         ToolGroup(
             id: "power",
-            title: "Energia e telas",
+            title: L("Energia e telas"),
             systemImage: "bolt",
             channels: [.awake, .powerSchedule, .magicLid]
         ),
         // Add the next tool here, e.g.:
         // ToolGroup(id: "...", title: "...", systemImage: "...", channels: [...]),
-    ]
+    ] }
 }

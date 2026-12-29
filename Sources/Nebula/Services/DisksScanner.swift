@@ -54,11 +54,11 @@ actor DisksScanner {
 
     static func ejectFailure(_ error: NSError, users: [String]) -> String {
         if !users.isEmpty {
-            return "Está em uso por: \(users.joined(separator: ", ")). Feche e tente de novo."
+            return L("Está em uso por: \(users.joined(separator: ", ")). Feche e tente de novo.")
         }
         // fBsyErr, all that NSWorkspace says when something is in use.
         if error.domain == NSOSStatusErrorDomain && error.code == -47 {
-            return "Algum app ou arquivo aberto ainda usa este disco. Feche o que estiver aberto nele e tente de novo."
+            return L("Algum app ou arquivo aberto ainda usa este disco. Feche o que estiver aberto nele e tente de novo.")
         }
         return error.localizedDescription
     }

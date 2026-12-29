@@ -11,28 +11,29 @@ struct SettingsView: View {
     @ObservedObject private var loginItem = LoginItem.shared
     @AppStorage(MenuBarSetting.key) private var showInMenuBar = true
     @State private var showResetConfirm = false
+    @State private var language = Language.choice
 
     var body: some View {
         ChannelPage {
                 general
 
-                section("Cor de destaque") {
+                section(L("Cor de destaque")) {
                     HStack {
-                        ColorPicker("Cor de destaque", selection: $theme.accentColor, supportsOpacity: false)
+                        ColorPicker(L("Cor de destaque"), selection: $theme.accentColor, supportsOpacity: false)
                             .labelsHidden()
-                        Text("Usada na sidebar, nos botões e no fundo ambiente.")
+                        Text(L("Usada na sidebar, nos botões e no fundo ambiente."))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         Spacer()
-                        presetSwatch(Color(hex: 0x7724FD), label: "Violeta")
-                        presetSwatch(Color(hex: 0x2E8B8B), label: "Petróleo")
-                        presetSwatch(Color(hex: 0xE0527A), label: "Rosa")
-                        presetSwatch(Color(hex: 0xD98A2B), label: "Âmbar")
+                        presetSwatch(Color(hex: 0x7724FD), label: L("Violeta"))
+                        presetSwatch(Color(hex: 0x2E8B8B), label: L("Petróleo"))
+                        presetSwatch(Color(hex: 0xE0527A), label: L("Rosa"))
+                        presetSwatch(Color(hex: 0xD98A2B), label: L("Âmbar"))
                     }
                 }
 
-                section("Aparência") {
-                    Picker("Esquema de cores", selection: $theme.colorSchemeOption) {
+                section(L("Aparência")) {
+                    Picker(L("Esquema de cores"), selection: $theme.colorSchemeOption) {
                         ForEach(ColorSchemeOption.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.segmented)
@@ -40,13 +41,13 @@ struct SettingsView: View {
                     .frame(maxWidth: 360)
                 }
 
-                section("Vidro no fundo principal") {
-                    switchRow("Aplicar vidro por trás do conteúdo", isOn: $theme.glassOnBackground,
-                              detail: "Um painel translúcido de verdade (Liquid Glass) na área de conteúdo, em vez de só o fundo ambiente.")
+                section(L("Vidro no fundo principal")) {
+                    switchRow(L("Aplicar vidro por trás do conteúdo"), isOn: $theme.glassOnBackground,
+                              detail: L("Um painel translúcido de verdade (Liquid Glass) na área de conteúdo, em vez de só o fundo ambiente."))
 
                     if theme.glassOnBackground {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Intensidade do vidro: \(Int(theme.glassIntensity * 100))%")
+                            Text(L("Intensidade do vidro: \(Int(theme.glassIntensity * 100))%"))
                                 .font(.caption)
                             Slider(value: $theme.glassIntensity, in: 0...1)
                                 .frame(maxWidth: 360)
@@ -55,26 +56,26 @@ struct SettingsView: View {
                     }
                 }
 
-                section("Fundo ambiente") {
+                section(L("Fundo ambiente")) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Intensidade das manchas desfocadas: \(Int(theme.ambientIntensity * 100))%")
+                        Text(L("Intensidade das manchas desfocadas: \(Int(theme.ambientIntensity * 100))%"))
                             .font(.caption)
                         Slider(value: $theme.ambientIntensity, in: 0...1)
                             .frame(maxWidth: 360)
                     }
                 }
 
-                section("Vidro da área de trabalho") {
-                    switchRow("Deixar o fundo real da área de trabalho aparecer", isOn: $theme.desktopVibrancy,
-                              detail: "O que estiver atrás da janela aparece borrado através dela, igual nos widgets do sistema.")
+                section(L("Vidro da área de trabalho")) {
+                    switchRow(L("Deixar o fundo real da área de trabalho aparecer"), isOn: $theme.desktopVibrancy,
+                              detail: L("O que estiver atrás da janela aparece borrado através dela, igual nos widgets do sistema."))
 
                     if theme.desktopVibrancy {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Transparência: \(Int(theme.backgroundTransparency * 100))%")
+                            Text(L("Transparência: \(Int(theme.backgroundTransparency * 100))%"))
                                 .font(.caption)
                             Slider(value: $theme.backgroundTransparency, in: 0...1)
                                 .frame(maxWidth: 360)
-                            Text("Controle direto, sem piso mínimo: no máximo, o verniz colorido quase some e só sobra o vidro real da área de trabalho.")
+                            Text(L("Controle direto, sem piso mínimo: no máximo, o verniz colorido quase some e só sobra o vidro real da área de trabalho."))
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                         }
@@ -82,7 +83,7 @@ struct SettingsView: View {
                     }
                 }
 
-                Button("Restaurar padrão") { showResetConfirm = true }
+                Button(L("Restaurar padrão")) { showResetConfirm = true }
                     // .bordered reads as barely-visible gray-on-violet here —
                     // same destructive-but-prominent style already used by
                     // "Remover"/"Esvaziar Lixeira" elsewhere in the app.
@@ -90,33 +91,53 @@ struct SettingsView: View {
                     .tint(.red)
                     .padding(.top, 8)
         }
-        .channelToolbar(title: "Configurações", subtitle: "Ajuste o Nebula do seu jeito.")
-        .confirmationDialog("Restaurar as configurações de visual para o padrão?", isPresented: $showResetConfirm, titleVisibility: .visible) {
-            Button("Restaurar", role: .destructive) { theme.resetToDefaults() }
-            Button("Cancelar", role: .cancel) {}
+        .channelToolbar(title: L("Configurações"), subtitle: L("Ajuste o Nebula do seu jeito."))
+        .confirmationDialog(L("Restaurar as configurações de visual para o padrão?"), isPresented: $showResetConfirm, titleVisibility: .visible) {
+            Button(L("Restaurar"), role: .destructive) { theme.resetToDefaults() }
+            Button(L("Cancelar"), role: .cancel) {}
         }
     }
 
     private var general: some View {
-        section("Geral") {
-            switchRow("Mostrar na barra de menus", isOn: $showInMenuBar,
-                      detail: "Manter acordado, bloqueios, próximo agendamento e espaço livre, mesmo com a janela fechada.")
+        section(L("Geral", in: "ajustes")) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L("Idioma")).font(.callout.weight(.medium))
+                    Text(L("Automático usa o idioma do Mac: português ou, em qualquer outro, inglês."))
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 12)
+                Picker(L("Idioma"), selection: $language) {
+                    Text(L("Automático")).tag(Language?.none)
+                    ForEach(Language.allCases) { Text($0.name).tag(Language?.some($0)) }
+                }
+                .labelsHidden()
+                .fixedSize()
+                .onChange(of: language) { _, chosen in AppLanguage.choose(chosen) }
+            }
             Divider()
-            switchRow("Abrir ao iniciar o Mac", isOn: Binding(get: { loginItem.state.isRegistered }, set: { loginItem.set($0) }),
-                      detail: showInMenuBar ? "Abre só na barra de menus, sem a janela." : "Abre com a janela, porque a barra de menus está desligada.")
+            switchRow(L("Mostrar na barra de menus"), isOn: $showInMenuBar,
+                      detail: L("Manter acordado, bloqueios, próximo agendamento e espaço livre, mesmo com a janela fechada."))
+            Divider()
+            switchRow(L("Abrir ao iniciar o Mac"), isOn: Binding(get: { loginItem.state.isRegistered }, set: { loginItem.set($0) }),
+                      detail: showInMenuBar ? L("Abre só na barra de menus, sem a janela.") : L("Abre com a janela, porque a barra de menus está desligada."))
 
             if loginItem.state == .needsApproval {
                 HStack(spacing: 10) {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                    Text("O macOS está impedindo. Ligue o Nebula na lista de Itens de Início.").font(.callout)
-                    Button("Abrir Itens de Início") { loginItem.openSettings() }
+                    Text(L("O macOS está impedindo. Ligue o Nebula na lista de Itens de Início.")).font(.callout)
+                    Button(L("Abrir Itens de Início")) { loginItem.openSettings() }
                 }
             }
             if let problem = loginItem.problem {
                 Text(problem).font(.caption).foregroundStyle(.orange)
             }
         }
-        .onAppear { loginItem.refresh() }
+        .onAppear {
+            loginItem.refresh()
+            language = Language.choice
+        }
         // Coming back from Ajustes, where it may have changed.
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in loginItem.refresh() }
     }

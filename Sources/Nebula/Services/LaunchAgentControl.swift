@@ -12,10 +12,10 @@ struct LaunchAgentControl {
 
         var errorDescription: String? {
             switch self {
-            case .refused(let why): return "O macOS recusou a mudança. \(why)"
-            case .stillRunning: return "Ele não vai mais iniciar com o Mac, mas continua aberto agora. Para ao sair da sessão."
-            case .notStarted(let why): return "Ele vai iniciar no próximo login, mas não deu para abrir agora. \(why)"
-            case .alreadyExists(let name): return "Já existe um \(name) em LaunchAgents. O app deve ter criado outro. Nada foi mudado."
+            case .refused(let why): return L("O macOS recusou a mudança. \(why)")
+            case .stillRunning: return L("Ele não vai mais iniciar com o Mac, mas continua aberto agora. Para ao sair da sessão.")
+            case .notStarted(let why): return L("Ele vai iniciar no próximo login, mas não deu para abrir agora. \(why)")
+            case .alreadyExists(let name): return L("Já existe um \(name) em LaunchAgents. O app deve ter criado outro. Nada foi mudado.")
             }
         }
     }

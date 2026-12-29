@@ -40,12 +40,15 @@ final class CheckRun {
         ("menubar", MenuBarChecks.run),
         ("awakeextras", AwakeExtrasChecks.run),
         ("openapps", OpenAppsChecks.run),
+        ("language", LanguageChecks.run),
     ]
 
     /// Returns the process exit code.
     static func main(_ wanted: String) async -> Int32 {
         let chosen = areas.filter { wanted == "all" || $0.name == wanted }
         guard !chosen.isEmpty else { print("Área desconhecida: \(wanted)"); return 2 }
+        // The expected texts are the ones in the code. "language" covers the rest.
+        Language.current = .portuguese
         var failed = 0
         for area in chosen {
             print("== \(area.name)")

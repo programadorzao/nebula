@@ -48,7 +48,7 @@ final class LensViewModel: ObservableObject {
             let result = await remover.moveToTrash([node.url])
             moving.remove(node.id)
             if let failure = result.failures.first {
-                trashError = "\"\(node.name)\" não foi para a Lixeira: \(RemovalReason.text(failure.error, url: failure.url))"
+                trashError = L("\"\(node.name)\" não foi para a Lixeira: \(RemovalReason.text(failure.error, url: failure.url))")
             } else {
                 movedSomething = true
             }
@@ -94,13 +94,16 @@ struct LensView: View {
     /// Goes to the Lixeira channel; without it that button isn't shown.
     var openTrash: (() -> Void)?
 
-    private enum Mode: String, CaseIterable { case discover = "Descobrir", list = "Lista" }
+    private enum Mode: CaseIterable {
+        case discover, list
+        var title: String { self == .discover ? L("Descobrir") : L("Lista") }
+    }
 
     private var maxSize: Int64 { model.nodes.map(\.size).max() ?? 1 }
 
     private var subtitle: String {
-        let place = model.isAtRoot ? "Macintosh HD (Mac inteiro)" : model.current.path
-        return model.pending > 0 ? "\(place) · medindo \(model.pending) \(model.pending == 1 ? "item" : "itens")…" : place
+        let place = model.isAtRoot ? L("Macintosh HD (Mac inteiro)") : model.current.path
+        return model.pending > 0 ? L("\(place) · medindo \(model.pending) \(model.pending == 1 ? L("item") : L("itens"))…") : place
     }
 
     /// Without Full Disk Access macOS hides parts of the disk (other users,
@@ -109,11 +112,11 @@ struct LensView: View {
         if !model.hasFullDiskAccess {
             HStack(spacing: 10) {
                 Image(systemName: "lock.fill")
-                Text("Algumas pastas são protegidas pelo macOS e entram em \"Sistema, snapshots e itens protegidos\". Para medir tudo, dê Acesso Total ao Disco ao Nebula. \(SystemSettings.fullDiskAccessSteps)")
+                Text(L("Algumas pastas são protegidas pelo macOS e entram em \"Sistema, snapshots e itens protegidos\". Para medir tudo, dê Acesso Total ao Disco ao Nebula. \(SystemSettings.fullDiskAccessSteps)"))
                     .font(.caption)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Button("Abrir Ajustes") { SystemSettings.openFullDiskAccess() }
+                Button(L("Abrir Ajustes")) { SystemSettings.openFullDiskAccess() }
                     .buttonStyle(.glass)
             }
             .foregroundStyle(.white)
@@ -129,11 +132,11 @@ struct LensView: View {
             HStack(spacing: 10) {
                 Image(systemName: "trash.fill")
                 // Unknown without Full Disk Access, or if it went to another disk's Trash.
-                Text(store.trashSize > 0 ? "Na Lixeira: \(ByteFormat.string(store.trashSize))" : "Foi para a Lixeira").font(.callout.weight(.semibold))
-                Text("Esse espaço só volta quando você esvaziar.").font(.caption)
+                Text(store.trashSize > 0 ? L("Na Lixeira: \(ByteFormat.string(store.trashSize))") : L("Foi para a Lixeira")).font(.callout.weight(.semibold))
+                Text(L("Esse espaço só volta quando você esvaziar.")).font(.caption)
                 Spacer()
                 if let openTrash {
-                    Button("Ir para a Lixeira", action: openTrash).buttonStyle(.glass)
+                    Button(L("Ir para a Lixeira"), action: openTrash).buttonStyle(.glass)
                 }
             }
             .foregroundStyle(mode == .discover ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
@@ -147,56 +150,56 @@ struct LensView: View {
             if model.isLoading {
                 VStack(spacing: 10) {
                     ScanningOrbView(size: 72)
-                    Text(model.isAtRoot ? "Medindo o disco inteiro…" : "Medindo…")
+                    Text(model.isAtRoot ? L("Medindo o disco inteiro…") : L("Medindo…"))
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.nodes.isEmpty {
-                EmptyState(systemImage: "folder", title: "Pasta vazia")
+                EmptyState(systemImage: "folder", title: L("Pasta vazia"))
             } else if mode == .discover {
                 discoverContent
             } else {
                 listContent
             }
         }
-        .channelToolbar(title: "Lupa de Espaço", subtitle: subtitle) {
+        .channelToolbar(title: L("Lupa de Espaço"), subtitle: subtitle) {
             // Icon-only buttons, not text pills: four separate text buttons
             // each getting their own glass "pill" in the toolbar read as
             // cluttered — this is the normal macOS toolbar density (icon +
             // tooltip), same as Finder's own back/forward and path controls.
             Button(action: model.goBack) { Image(systemName: "chevron.left") }
-                .help("Voltar")
+                .help(L("Voltar"))
                 .disabled(model.path.count <= 1)
             Button(action: model.goToDisk) { Image(systemName: "internaldrive") }
-                .help("Mac inteiro")
+                .help(L("Mac inteiro"))
             Button(action: model.goHome) { Image(systemName: "house") }
-                .help("Pasta pessoal")
+                .help(L("Pasta pessoal"))
             Button(action: model.chooseRoot) { Image(systemName: "folder.badge.plus") }
-                .help("Escolher pasta…")
+                .help(L("Escolher pasta…"))
             Button(action: model.refresh) { Image(systemName: "arrow.clockwise") }
-                .help("Medir de novo")
+                .help(L("Medir de novo"))
 
             Picker("", selection: $mode) {
-                ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(Mode.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
             .frame(width: 160)
         }
         .toolbarColorScheme(mode == .discover ? .dark : nil, for: .windowToolbar)
         .confirmationDialog(
-            pendingTrash.map { "Mover \"\($0.name)\" para a Lixeira?" } ?? "",
+            pendingTrash.map { L("Mover \"\($0.name)\" para a Lixeira?") } ?? "",
             isPresented: Binding(get: { pendingTrash != nil }, set: { if !$0 { pendingTrash = nil } }),
             titleVisibility: .visible,
             presenting: pendingTrash
         ) { node in
-            Button("Mover para a Lixeira (\(node.isMeasured ? ByteFormat.string(node.size) : "tamanho ainda medindo"))", role: .destructive) {
+            Button(L("Mover para a Lixeira (\(node.isMeasured ? ByteFormat.string(node.size) : L("tamanho ainda medindo")))"), role: .destructive) {
                 model.moveToTrash(node)
             }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { node in
-            Text("\(node.url.path)\n\nDá para recuperar até você esvaziar a Lixeira, e o espaço só volta depois disso.")
+            Text(L("\(node.url.path)\n\nDá para recuperar até você esvaziar a Lixeira, e o espaço só volta depois disso."))
         }
-        .alert("Não foi possível mover", isPresented: Binding(get: { model.trashError != nil }, set: { if !$0 { model.trashError = nil } })) {
+        .alert(L("Não foi possível mover"), isPresented: Binding(get: { model.trashError != nil }, set: { if !$0 { model.trashError = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(model.trashError ?? "")
@@ -220,14 +223,14 @@ struct LensView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
                     VStack(spacing: 4) {
-                        Text("Descubra seu armazenamento").font(.title.bold())
-                        Text("As pastas que mais pesam aqui dentro, de relance.")
+                        Text(L("Descubra seu armazenamento")).font(.title.bold())
+                        Text(L("As pastas que mais pesam aqui dentro, de relance."))
                             .font(.callout).opacity(0.85)
                     }
                     .frame(maxWidth: .infinity)
 
                     if model.directories.isEmpty {
-                        Text("Só arquivos nesta pasta — mude para a lista para ver tudo.")
+                        Text(L("Só arquivos nesta pasta — mude para a lista para ver tudo."))
                             .font(.callout).opacity(0.85)
                             .frame(maxWidth: .infinity, alignment: .center)
                     } else {
@@ -239,7 +242,7 @@ struct LensView: View {
                     fullDiskAccessBanner
 
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("Todos os itens").font(.headline).padding(16)
+                        Text(L("Todos os itens")).font(.headline).padding(16)
                         VStack(spacing: 0) {
                             ForEach(model.nodes) { node in
                                 darkRow(for: node)
@@ -264,7 +267,7 @@ struct LensView: View {
         HStack(spacing: 10) {
             Button { model.enter(node) } label: {
                 HStack {
-                    Image(systemName: node.title != nil ? "lock.fill" : node.isDirectory ? "folder.fill" : "doc")
+                    Image(systemName: node.isRest ? "lock.fill" : node.isDirectory ? "folder.fill" : "doc")
                         .foregroundStyle(.white.opacity(0.85))
                     Text(node.name)
                     Spacer()
@@ -274,7 +277,7 @@ struct LensView: View {
                             .frame(width: geo.size.width * CGFloat(Double(max(0, node.size)) / Double(max(maxSize, 1))))
                     }
                     .frame(width: 120, height: 8)
-                    Text(node.isMeasured ? ByteFormat.string(node.size) : "medindo…")
+                    Text(node.isMeasured ? ByteFormat.string(node.size) : L("medindo…"))
                         .frame(width: 90, alignment: .trailing)
                         .foregroundStyle(.white.opacity(0.7))
                 }
@@ -302,7 +305,7 @@ struct LensView: View {
         HStack(spacing: 10) {
             Button { model.enter(node) } label: {
                 HStack {
-                    Image(systemName: node.title != nil ? "lock.fill" : node.isDirectory ? "folder.fill" : "doc")
+                    Image(systemName: node.isRest ? "lock.fill" : node.isDirectory ? "folder.fill" : "doc")
                         .foregroundStyle(node.isDirectory ? theme.accentText : .secondary)
                     Text(node.name)
                     Spacer()
@@ -312,7 +315,7 @@ struct LensView: View {
                             .frame(width: geo.size.width * CGFloat(Double(max(0, node.size)) / Double(max(maxSize, 1))))
                     }
                     .frame(width: 120, height: 10)
-                    Text(node.isMeasured ? ByteFormat.string(node.size) : "medindo…").frame(width: 90, alignment: .trailing).foregroundStyle(.secondary)
+                    Text(node.isMeasured ? ByteFormat.string(node.size) : L("medindo…")).frame(width: 90, alignment: .trailing).foregroundStyle(.secondary)
                 }
             }
             .buttonStyle(.plain)
@@ -335,27 +338,27 @@ struct LensView: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(tint)
-                .help("Mover para a Lixeira")
-                .accessibilityLabel("Mover \(node.name) para a Lixeira")
+                .help(L("Mover para a Lixeira"))
+                .accessibilityLabel(L("Mover \(node.name) para a Lixeira"))
             } else if let reason = node.protection {
                 Image(systemName: "lock")
                     .foregroundStyle(tint.opacity(0.5))
-                    .help("Não dá para remover aqui. \(reason).")
-                    .accessibilityLabel("Protegido. \(reason)")
+                    .help(L("Não dá para remover aqui. \(reason)."))
+                    .accessibilityLabel(L("Protegido. \(reason)"))
             }
         }
     }
 
     @ViewBuilder
     private func menu(for node: LensNode) -> some View {
-        if node.title == nil {
+        if !node.isRest {
             if node.isDirectory {
-                Button("Abrir") { model.enter(node) }
+                Button(L("Abrir")) { model.enter(node) }
             }
-            Button("Mostrar no Finder") { model.revealInFinder(node) }
+            Button(L("Mostrar no Finder")) { model.revealInFinder(node) }
             if node.canTrash {
                 Divider()
-                Button("Mover para a Lixeira…", role: .destructive) { pendingTrash = node }
+                Button(L("Mover para a Lixeira…"), role: .destructive) { pendingTrash = node }
             }
         }
     }

@@ -115,7 +115,7 @@ struct ScreenDarkenContentView: View {
                 }
                 if LockPlan.offersButton(center.active) {
                     Button { center.unlockAll() } label: {
-                        Label("Desbloquear", systemImage: "lock.open.fill")
+                        Label(L("Desbloquear"), systemImage: "lock.open.fill")
                             .font(.callout.weight(.semibold))
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)

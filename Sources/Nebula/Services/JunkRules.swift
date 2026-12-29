@@ -69,7 +69,7 @@ enum JunkRules {
         let path = key(for: folder)
         let system = ["/System", "/Library", "/Applications", "/usr", "/opt", "/bin", "/sbin", key(for: home) + "/Library"]
         if ["/", "/Users", "/Volumes"].contains(path) || system.contains(where: { path == $0 || isInside(path, $0) }) {
-            return "Escolha uma pasta sua, com projetos. \"\(folder.path)\" é do sistema ou ampla demais."
+            return L("Escolha uma pasta sua, com projetos. \"\(folder.path)\" é do sistema ou ampla demais.")
         }
         return nil
     }
@@ -167,19 +167,19 @@ enum JunkRules {
         let size = ByteFormat.string(bytes)
         var lines: [String] = []
         if count == 0 {
-            lines.append("Nada foi removido.")
+            lines.append(L("Nada foi removido."))
         } else if permanently {
-            lines.append(count == 1 ? "1 item apagado (\(size))." : "\(count) itens apagados (\(size)).")
+            lines.append(count == 1 ? L("1 item apagado (\(size)).") : L("\(count) itens apagados (\(size))."))
         } else {
-            lines.append(count == 1 ? "1 item foi para a Lixeira (\(size))." : "\(count) itens foram para a Lixeira (\(size)).")
-            lines.append("O espaço só volta quando você esvaziar a Lixeira.")
+            lines.append(count == 1 ? L("1 item foi para a Lixeira (\(size)).") : L("\(count) itens foram para a Lixeira (\(size))."))
+            lines.append(L("O espaço só volta quando você esvaziar a Lixeira."))
         }
-        if result.cancelled { lines.append("Você cancelou: o resto ficou onde estava.") }
+        if result.cancelled { lines.append(L("Você cancelou: o resto ficou onde estava.")) }
         if result.hasFailures {
-            lines.append(result.failures.count == 1 ? "1 item não pôde ser removido:" : "\(result.failures.count) itens não puderam ser removidos:")
+            lines.append(result.failures.count == 1 ? L("1 item não pôde ser removido:") : L("\(result.failures.count) itens não puderam ser removidos:"))
             lines += result.failures.prefix(3).map { "• \($0.url.lastPathComponent): \($0.error.localizedDescription)" }
         }
-        let title = result.cancelled ? "Limpeza cancelada" : result.hasFailures ? "Limpeza parcial" : "Limpeza concluída"
+        let title = result.cancelled ? L("Limpeza cancelada") : result.hasFailures ? L("Limpeza parcial") : L("Limpeza concluída")
         return (title, lines.joined(separator: "\n"))
     }
 }

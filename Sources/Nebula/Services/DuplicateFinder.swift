@@ -11,10 +11,10 @@ struct DuplicateScan {
 
     var skippedSummary: String? {
         var parts: [String] = []
-        if skippedFolders > 0 { parts.append("\(skippedFolders) \(skippedFolders == 1 ? "pacote ou pasta" : "pacotes e pastas") de projeto") }
-        if onlyInCloud > 0 { parts.append("\(onlyInCloud) só no iCloud") }
-        if unreadable > 0 { parts.append("\(unreadable) sem permissão de leitura") }
-        return parts.isEmpty ? nil : "Ficaram de fora: " + parts.joined(separator: ", ") + "."
+        if skippedFolders > 0 { parts.append(L("\(skippedFolders) \(skippedFolders == 1 ? L("pacote ou pasta") : L("pacotes e pastas")) de projeto")) }
+        if onlyInCloud > 0 { parts.append(L("\(onlyInCloud) só no iCloud")) }
+        if unreadable > 0 { parts.append(L("\(unreadable) sem permissão de leitura")) }
+        return parts.isEmpty ? nil : L("Ficaram de fora: ") + parts.joined(separator: ", ") + "."
     }
 }
 
@@ -73,7 +73,7 @@ actor DuplicateFinder {
                     indexByIdentity[stamp.identity] = found.count
                     found.append((paths: [url], stamp: stamp))
                 }
-                report("\(found.count) arquivos encontrados")
+                report(L("\(found.count) arquivos encontrados"))
                 return .next
             }
             if Task.isCancelled { return nil }
@@ -87,13 +87,13 @@ actor DuplicateFinder {
                 var byHead: [String: [(paths: [URL], stamp: FileStamp)]] = [:]
                 for file in group {
                     done += 1
-                    report("Comparando \(done) de \(total)")
+                    report(L("Comparando \(done) de \(total)"))
                     if let hash = try Self.hash(file, limit: FileHash.headLength, in: &scan) { byHead[hash, default: []].append(file) }
                 }
                 for (head, files) in byHead where files.count > 1 {
                     var byContent: [String: [DuplicateFile]] = [:]
                     for file in files {
-                        report("Comparando \(done) de \(total)")
+                        report(L("Comparando \(done) de \(total)"))
                         // The first 64 KB already are the whole small file.
                         let isWhole = file.stamp.size <= Int64(FileHash.headLength)
                         guard let hash = isWhole ? head : try Self.hash(file, limit: nil, in: &scan) else { continue }

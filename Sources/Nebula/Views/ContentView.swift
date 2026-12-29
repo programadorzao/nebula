@@ -104,8 +104,8 @@ struct ContentView: View {
                     Circle()
                         .fill(theme.accentColor)
                         .frame(width: 7, height: 7)
-                        .help("O Mac está sendo mantido acordado")
-                        .accessibilityLabel("O Mac está sendo mantido acordado")
+                        .help(L("O Mac está sendo mantido acordado"))
+                        .accessibilityLabel(L("O Mac está sendo mantido acordado"))
                 }
             }
             .contentShape(Rectangle())
@@ -171,7 +171,7 @@ struct ContentView: View {
         case .awake: AwakeView()
         case .magicLid: MagicLidView()
         case .settings: SettingsView()
-        case nil: ComingSoonView(title: "Nebula", message: "Escolha um canal na barra lateral.")
+        case nil: ComingSoonView(title: "Nebula", message: L("Escolha um canal na barra lateral."))
         }
     }
 }

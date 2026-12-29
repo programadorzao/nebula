@@ -13,17 +13,17 @@ enum AwakeScreenMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .allOn: return "Todas ligadas"
-        case .externalOnly: return "Só a externa"
-        case .mayTurnOff: return "Podem apagar"
+        case .allOn: return L("Todas ligadas")
+        case .externalOnly: return L("Só a externa")
+        case .mayTurnOff: return L("Podem apagar")
         }
     }
 
     var detail: String {
         switch self {
-        case .allOn: return "Telas e Mac ficam acordados."
-        case .externalOnly: return "A tela do Mac fica preta; a segunda tela e o Mac continuam ligados. Para trazer de volta, dê dois cliques na tela preta, ou clique nela e aperte Esc."
-        case .mayTurnOff: return "Só o Mac fica acordado (downloads, renderizações…); as telas podem apagar."
+        case .allOn: return L("Telas e Mac ficam acordados.")
+        case .externalOnly: return L("A tela do Mac fica preta; a segunda tela e o Mac continuam ligados. Para trazer de volta, dê dois cliques na tela preta, ou clique nela e aperte Esc.")
+        case .mayTurnOff: return L("Só o Mac fica acordado (downloads, renderizações…); as telas podem apagar.")
         }
     }
 
@@ -43,7 +43,7 @@ enum AwakeScreenMode: String, CaseIterable, Identifiable {
 
     func statusText(externalScreenAvailable: Bool) -> String {
         let real = effective(externalScreenAvailable: externalScreenAvailable)
-        return real == self ? title : "\(real.title) (sem segunda tela)"
+        return real == self ? title : L("\(real.title) (sem segunda tela)")
     }
 }
 
@@ -152,15 +152,15 @@ struct WatchedProcess: Hashable {
     /// Apps are closed, commands finish.
     let isApp: Bool
 
-    var label: String { "até o \(name) \(isApp ? "fechar" : "terminar")" }
+    var label: String { L("até o \(name) \(isApp ? L("fechar") : L("terminar"))") }
 
     /// What to tell the user when the session ends by itself.
     func notice(for ending: AwakeEnding, at now: Date) -> String {
         switch ending {
         case .processEnded:
-            return "O \(name) \(isApp ? "fechou" : "terminou"), depois de \(Self.durationText(now.timeIntervalSince(startedAt))) rodando. O Mac já pode dormir."
+            return L("O \(name) \(isApp ? L("fechou") : L("terminou")), depois de \(Self.durationText(now.timeIntervalSince(startedAt))) rodando. O Mac já pode dormir.")
         case .timeUp:
-            return "O tempo máximo acabou e o \(name) ainda não \(isApp ? "fechou" : "terminou"). O Mac já pode dormir."
+            return L("O tempo máximo acabou e o \(name) ainda não \(isApp ? L("fechou") : L("terminou")). O Mac já pode dormir.")
         }
     }
 
@@ -171,8 +171,8 @@ struct WatchedProcess: Hashable {
         if total < 60 { return "\(total) s" }
         if hours < 1 { return "\(minutes) min" }
         if days < 1 { return minutes % 60 == 0 ? "\(hours) h" : "\(hours) h \(String(format: "%02d", minutes % 60)) min" }
-        let dayText = days == 1 ? "1 dia" : "\(days) dias"
-        return hours % 24 == 0 ? dayText : "\(dayText) e \(hours % 24) h"
+        let dayText = days == 1 ? L("1 dia") : L("\(days) dias")
+        return hours % 24 == 0 ? dayText : L("\(dayText) e \(hours % 24) h")
     }
 }
 
@@ -184,9 +184,9 @@ enum AwakeAfter: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .nothing: return "nada"
-        case .screensOff: return "apagar as telas"
-        case .sleep: return "dormir o Mac"
+        case .nothing: return L("nada")
+        case .screensOff: return L("apagar as telas")
+        case .sleep: return L("dormir o Mac")
         }
     }
 

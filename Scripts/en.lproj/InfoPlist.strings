@@ -1,0 +1,2 @@
+NSAppleEventsUsageDescription = "To uninstall apps, Nebula asks Finder/System Events to move them to the Trash.";
+NSSystemAdministrationUsageDescription = "Some Tune-up actions (freeing memory, clearing DNS, reindexing Spotlight) ask for the macOS administrator password.";

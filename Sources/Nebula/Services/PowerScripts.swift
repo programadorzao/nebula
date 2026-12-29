@@ -214,8 +214,10 @@ enum PowerScripts {
         /// Right after a bootout the old job may still be going away, and
         /// loading it again fails until it's gone.
         func load(_ label: String, _ path: String) -> [String] {
-            ["for n in 1 2 3 4 5 6 7 8; do \(paths.launchctl) bootstrap system \(path) >/dev/null 2>&1 && break; /bin/sleep 1; done",
-             "\(paths.launchctl) print system/\(label) >/dev/null 2>&1 || { echo 'O macOS não aceitou o serviço do agendamento. Tente salvar de novo.' >&2; exit 3; }"]
+            // Goes between single quotes, so no language can use one here.
+            let refused = L("O macOS não aceitou o serviço do agendamento. Tente salvar de novo.").replacingOccurrences(of: "'", with: "’")
+            return ["for n in 1 2 3 4 5 6 7 8; do \(paths.launchctl) bootstrap system \(path) >/dev/null 2>&1 && break; /bin/sleep 1; done",
+             "\(paths.launchctl) print system/\(label) >/dev/null 2>&1 || { echo '\(refused)' >&2; exit 3; }"]
         }
 
         var commands = ["set -e", "umask 022", "/usr/bin/install -d -m 755 -o root -g wheel \(dir)"]

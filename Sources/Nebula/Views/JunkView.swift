@@ -15,10 +15,10 @@ struct JunkView: View {
             } else if !model.hasVisibleItems {
                 EmptyState(
                     systemImage: model.scannedAt == nil ? "sparkles" : "checkmark",
-                    title: model.scannedAt == nil ? "Ainda não escaneado" : "Nada para limpar",
-                    message: model.scannedAt == nil ? "O escaneamento só lê o disco. Nada é apagado." : "Nenhum lixo do sistema encontrado."
+                    title: model.scannedAt == nil ? L("Ainda não escaneado") : L("Nada para limpar"),
+                    message: model.scannedAt == nil ? L("O escaneamento só lê o disco. Nada é apagado.") : L("Nenhum lixo do sistema encontrado.")
                 ) {
-                    Button("Escanear") { model.startScan() }.buttonStyle(.glassProminent)
+                    Button(L("Escanear")) { model.startScan() }.buttonStyle(.glassProminent)
                 }
             } else {
                 // Plain List's "sticky section header" behavior on macOS is
@@ -62,22 +62,22 @@ struct JunkView: View {
         }
         .removalOverlay(
             isActive: model.isCleaning,
-            title: "Limpando…",
+            title: L("Limpando…"),
             itemName: model.cleaningItemName,
             step: model.cleaningStep,
             total: model.cleaningTotal,
             onCancel: { model.cancelClean() }
         )
-        .channelToolbar(title: "Lixo do Sistema", subtitle: subtitle) {
+        .channelToolbar(title: L("Lixo do Sistema"), subtitle: subtitle) {
             Button {
                 foldersBeforeOptions = model.projectFolders
                 showOptions = true
             } label: {
-                Label("Pastas de projetos e nunca remover", systemImage: "folder.badge.gearshape")
+                Label(L("Pastas de projetos e nunca remover"), systemImage: "folder.badge.gearshape")
             }
             .disabled(model.isCleaning)
             Button { model.startScan() } label: {
-                Label("Escanear novamente", systemImage: "arrow.clockwise")
+                Label(L("Escanear novamente"), systemImage: "arrow.clockwise")
             }
             .disabled(model.isScanning || model.isCleaning)
         }
@@ -88,16 +88,16 @@ struct JunkView: View {
             JunkOptionsView(store: model)
         }
         .confirmationDialog(
-            deletePermanently ? "Apagar permanentemente estes itens?" : "Mover estes itens para a Lixeira?",
+            deletePermanently ? L("Apagar permanentemente estes itens?") : L("Mover estes itens para a Lixeira?"),
             isPresented: $showConfirm,
             titleVisibility: .visible
         ) {
-            Button(deletePermanently ? "Apagar permanentemente" : "Mover para a Lixeira", role: .destructive) {
+            Button(deletePermanently ? L("Apagar permanentemente") : L("Mover para a Lixeira"), role: .destructive) {
                 model.clean(permanently: deletePermanently)
             }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Cancelar"), role: .cancel) {}
         } message: {
-            Text(deletePermanently ? "Isso não pode ser desfeito." : "Você pode recuperar tudo até esvaziar a Lixeira. O espaço só volta depois de esvaziar.")
+            Text(deletePermanently ? L("Isso não pode ser desfeito.") : L("Você pode recuperar tudo até esvaziar a Lixeira. O espaço só volta depois de esvaziar."))
         }
         .alert(item: $model.resultAlert) { result in
             Alert(title: Text(result.title), message: Text(result.message), dismissButton: .default(Text("OK")))
@@ -106,7 +106,7 @@ struct JunkView: View {
 
     private var subtitle: String? {
         guard !model.isScanning, let date = model.scannedAt else { return nil }
-        return "Escaneado às \(date.formatted(date: .omitted, time: .shortened))"
+        return L("Escaneado às \(LocalDate.clock(date))")
     }
 
     private var scanProgress: some View {
@@ -114,10 +114,10 @@ struct JunkView: View {
             ScanningOrbView(size: 72)
             UsageBar(fraction: Double(model.scanStep) / Double(max(model.scanTotal, 1)))
                 .frame(maxWidth: 260)
-                .accessibilityLabel("Progresso")
-            Text(model.scanningCategory ?? "Escaneando…").font(.callout)
-            Text("Etapa \(model.scanStep) de \(model.scanTotal)").font(.caption).foregroundStyle(.secondary)
-            Button("Cancelar") { model.cancelScan() }
+                .accessibilityLabel(L("Progresso"))
+            Text(model.scanningCategory ?? L("Escaneando…")).font(.callout)
+            Text(L("Etapa \(model.scanStep) de \(model.scanTotal)")).font(.caption).foregroundStyle(.secondary)
+            Button(L("Cancelar")) { model.cancelScan() }
                 .keyboardShortcut(.cancelAction)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -126,10 +126,10 @@ struct JunkView: View {
     private var footer: some View {
         let selected = model.totals.selected
         return HStack {
-            Text("Selecionado: \(ByteFormat.string(selected))").font(.callout).foregroundStyle(.secondary)
+            Text(L("Selecionado: \(ByteFormat.string(selected))")).font(.callout).foregroundStyle(.secondary)
             Spacer()
-            Toggle("Apagar permanentemente", isOn: $deletePermanently).toggleStyle(.checkbox)
-            Button("Limpar selecionados") { showConfirm = true }
+            Toggle(L("Apagar permanentemente"), isOn: $deletePermanently).toggleStyle(.checkbox)
+            Button(L("Limpar selecionados")) { showConfirm = true }
                 .buttonStyle(.glassProminent)
                 .disabled(selected == 0 || model.isCleaning || model.isScanning)
         }
@@ -146,8 +146,8 @@ struct JunkView: View {
                     HStack(spacing: 6) {
                         Text(item.name)
                         if item.appIsOpen {
-                            StatusPill(text: "app aberto", tint: .orange)
-                                .help("Feche o app antes de limpar o cache dele")
+                            StatusPill(text: L("app aberto"), tint: .orange)
+                                .help(L("Feche o app antes de limpar o cache dele"))
                         }
                     }
                     Text(item.url.path).font(.caption2).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
@@ -159,8 +159,8 @@ struct JunkView: View {
         }
         .contentShape(Rectangle())
         .contextMenu {
-            Button("Nunca remover") { model.setNeverRemove(item.key, true) }
-            Button("Mostrar no Finder") { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
+            Button(L("Nunca remover")) { model.setNeverRemove(item.key, true) }
+            Button(L("Mostrar no Finder")) { NSWorkspace.shared.activateFileViewerSelecting([item.url]) }
         }
     }
 }

@@ -32,7 +32,7 @@ enum TuneUpRunner {
         if result.exitCode == 0 { return .success(doneMessage(for: task)) }
         if isUserCancellation(result) { return .cancelled }
         let output = result.output.trimmingCharacters(in: .whitespacesAndNewlines)
-        return .failure(output.isEmpty ? "O comando terminou com erro \(result.exitCode)." : output)
+        return .failure(output.isEmpty ? L("O comando terminou com erro \(result.exitCode).") : output)
     }
 
     /// osascript translates the sentence but always ends it with the code.
@@ -70,10 +70,10 @@ enum TuneUpRunner {
     }
 
     static func snapshotStatus(before: Int, after: Int) -> TuneUpTaskStatus {
-        let left = after == 1 ? "resta 1" : "restam \(after)"
-        if after >= before { return .failure("Nenhum snapshot foi apagado: \(left).") }
+        let left = after == 1 ? L("resta 1") : L("restam \(after)")
+        if after >= before { return .failure(L("Nenhum snapshot foi apagado: \(left).")) }
         let gone = before - after
-        return .success((gone == 1 ? "1 snapshot apagado" : "\(gone) snapshots apagados") + (after == 0 ? ". Não resta nenhum." : "; \(left)."))
+        return .success((gone == 1 ? L("1 snapshot apagado") : L("\(gone) snapshots apagados")) + (after == 0 ? L(". Não resta nenhum.") : "; \(left)."))
     }
 
     private static func deleteSnapshots() -> TuneUpTaskStatus {
@@ -82,7 +82,7 @@ enum TuneUpRunner {
         let listing = list()
         guard listing.exitCode == 0 else { return status(for: .deleteSnapshots, listing) }
         let dates = snapshotDates(in: listing.output)
-        guard !dates.isEmpty else { return .success("Não havia nenhum snapshot local do Time Machine.") }
+        guard !dates.isEmpty else { return .success(L("Não havia nenhum snapshot local do Time Machine.")) }
 
         let commands = dates.map { "/usr/bin/tmutil deletelocalsnapshots \($0)" }.joined(separator: "; ")
         let result = ShellRunner.runAsAdmin(commands)
@@ -97,14 +97,14 @@ enum TuneUpRunner {
 
     private static func doneMessage(for task: TuneUpTaskID) -> String {
         switch task {
-        case .freeMemory: return "Cache de disco esvaziado."
-        case .flushDNS: return "Cache de DNS limpo."
-        case .reindexSpotlight: return "Índice apagado. A busca fica incompleta até o macOS terminar de indexar."
-        case .resetQuickLook: return "Miniaturas apagadas. Elas são refeitas conforme você abre as pastas."
-        case .rebuildLaunchServices: return "Registro limpo e apps registrados de novo. Se o menu não mudar, reabra o Finder."
-        case .rebuildFonts: return "Banco de fontes apagado. Saia da conta ou reinicie para o macOS refazer."
-        case .deleteSnapshots: return "Snapshots locais apagados."
-        case .verifyDisk: return "O disco de inicialização está OK."
+        case .freeMemory: return L("Cache de disco esvaziado.")
+        case .flushDNS: return L("Cache de DNS limpo.")
+        case .reindexSpotlight: return L("Índice apagado. A busca fica incompleta até o macOS terminar de indexar.")
+        case .resetQuickLook: return L("Miniaturas apagadas. Elas são refeitas conforme você abre as pastas.")
+        case .rebuildLaunchServices: return L("Registro limpo e apps registrados de novo. Se o menu não mudar, reabra o Finder.")
+        case .rebuildFonts: return L("Banco de fontes apagado. Saia da conta ou reinicie para o macOS refazer.")
+        case .deleteSnapshots: return L("Snapshots locais apagados.")
+        case .verifyDisk: return L("O disco de inicialização está OK.")
         }
     }
 }

@@ -66,7 +66,7 @@ enum SpaceChecks {
                  "pasta que contém o próprio Nebula")
         var node = LensNode(url: URL(fileURLWithPath: "/Users/ana/x"), size: 1, isDirectory: true)
         t.expect(node.canTrash, "item comum pode ir para a Lixeira")
-        node.title = "Sistema"
+        node.isRest = true
         t.expect(!node.canTrash, "linha sintética não pode")
     }
 

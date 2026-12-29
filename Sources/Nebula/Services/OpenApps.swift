@@ -125,17 +125,17 @@ enum LooseProcesses {
     /// A name people recognise, and where it runs. Goes through
     /// `WaitCandidates`, which never shows an argument that may be a secret.
     static func describe(_ process: RunningProcess, home: String = NSHomeDirectory()) -> (name: String, detail: String?) {
-        if process.path.contains("/Android/sdk/emulator/") { return ("Emulador Android", nil) }
-        if process.path.hasSuffix("/launchd_sim") { return ("Simulador do iOS", nil) }
+        if process.path.contains("/Android/sdk/emulator/") { return (L("Emulador Android"), nil) }
+        if process.path.hasSuffix("/launchd_sim") { return (L("Simulador do iOS"), nil) }
         // Builds leave these running for hours, to start faster next time.
-        for (piece, name) in [("GradleDaemon", "Gradle"), ("KotlinCompileDaemon", "Compilador do Kotlin")]
+        for (piece, name) in [("GradleDaemon", "Gradle"), ("KotlinCompileDaemon", L("Compilador do Kotlin"))]
         where process.arguments.contains(where: { $0.hasSuffix(piece) }) {
-            return (name, "fica aberto para acelerar compilações")
+            return (name, L("fica aberto para acelerar compilações"))
         }
         let (name, detail) = WaitCandidates.describe(process)
         // Part of an app that isn't open itself, like an updater.
         let app = process.path.range(of: ".app/").map { (String(process.path[..<$0.lowerBound]) as NSString).lastPathComponent }
-        return (name, detail ?? app.map { "parte do \($0)" } ?? WaitCandidates.shortFolder(process.folder, home: home).map { "em \($0)" })
+        return (name, detail ?? app.map { L("parte do \($0)") } ?? WaitCandidates.shortFolder(process.folder, home: home).map { L("em \($0)") })
     }
 }
 
@@ -222,9 +222,9 @@ enum OpenAppSort: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .memory: return "Memória"
-        case .cpu: return "Processador"
-        case .name: return "Nome"
+        case .memory: return L("Memória")
+        case .cpu: return L("Processador")
+        case .name: return L("Nome")
         }
     }
 
@@ -337,7 +337,7 @@ final class OpenAppsModel: ObservableObject {
         }
         if failed {
             closing[app.pid] = nil
-            message = "O macOS não deixou encerrar o \(app.name)."
+            message = L("O macOS não deixou encerrar o \(app.name).")
         }
     }
 
@@ -350,7 +350,7 @@ final class OpenAppsModel: ObservableObject {
         closing[app.pid] = Date()
         if !target.terminate() && !target.isTerminated {
             closing[app.pid] = nil
-            message = "O macOS não deixou fechar o \(app.name)."
+            message = L("O macOS não deixou fechar o \(app.name).")
         }
     }
 
@@ -362,7 +362,7 @@ final class OpenAppsModel: ObservableObject {
         closing[app.pid] = Date()
         if !target.forceTerminate() && !target.isTerminated {
             closing[app.pid] = nil
-            message = "O macOS não deixou forçar o \(app.name) a fechar."
+            message = L("O macOS não deixou forçar o \(app.name) a fechar.")
         }
     }
 

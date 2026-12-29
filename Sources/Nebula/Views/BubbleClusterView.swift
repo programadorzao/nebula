@@ -18,14 +18,14 @@ struct BubbleClusterView: View {
                         .contentShape(Circle())
                         .contentShape(.focusEffect, Circle())
                         .onTapGesture { open(bubble.node) }
-                        .help("Abrir \(bubble.node.name) (\(ByteFormat.string(bubble.node.size)))")
+                        .help(L("Abrir \(bubble.node.name) (\(ByteFormat.string(bubble.node.size)))"))
                         // Not a Button: those only take keyboard focus when
                         // the user turned that on for the whole system.
                         .focusable()
                         .onKeyPress(keys: [.return, .space]) { _ in open(bubble.node); return .handled }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(bubble.node.name), \(ByteFormat.string(bubble.node.size))")
-                        .accessibilityHint("Abre a pasta")
+                        .accessibilityHint(L("Abre a pasta"))
                         .accessibilityAddTraits(.isButton)
                         .accessibilityAction { open(bubble.node) }
                         .position(

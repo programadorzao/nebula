@@ -19,19 +19,19 @@ struct TuneUpView: View {
 
     var body: some View {
         ChannelPage {
-            group("Busca e internet", [.reindexSpotlight, .flushDNS])
-            group("Aparência e menus", [.resetQuickLook, .rebuildLaunchServices, .rebuildFonts])
-            group("Disco e memória", [.verifyDisk, .deleteSnapshots, .freeMemory])
+            group(L("Busca e internet"), [.reindexSpotlight, .flushDNS])
+            group(L("Aparência e menus"), [.resetQuickLook, .rebuildLaunchServices, .rebuildFonts])
+            group(L("Disco e memória"), [.verifyDisk, .deleteSnapshots, .freeMemory])
         }
-        .channelToolbar(title: "Tune-up", subtitle: "Ajustes avulsos para quando o Mac começa a se comportar estranho.")
+        .channelToolbar(title: "Tune-up", subtitle: L("Ajustes avulsos para quando o Mac começa a se comportar estranho."))
         .confirmationDialog(
             asking?.confirmation?.title ?? "",
             isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
             titleVisibility: .visible,
             presenting: asking
         ) { task in
-            Button(task.confirmation?.button ?? "Rodar", role: .destructive) { model.run(task) }
-            Button("Cancelar", role: .cancel) {}
+            Button(task.confirmation?.button ?? L("Rodar"), role: .destructive) { model.run(task) }
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { task in
             Text(task.confirmation?.message ?? "")
         }
@@ -59,8 +59,8 @@ struct TuneUpView: View {
                     Text(task.name).font(.callout.weight(.semibold))
                     if task.needsAdmin {
                         Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary)
-                            .help("Vai pedir sua senha de administrador")
-                            .accessibilityLabel("Pede senha de administrador")
+                            .help(L("Vai pedir sua senha de administrador"))
+                            .accessibilityLabel(L("Pede senha de administrador"))
                     }
                 }
                 Text(task.purpose).font(.caption).foregroundStyle(.secondary)
@@ -82,7 +82,7 @@ struct TuneUpView: View {
         case .failure(let message):
             Label(message, systemImage: "xmark.circle.fill").font(.caption).foregroundStyle(.red)
         case .cancelled:
-            Label("Cancelado. Nada foi feito.", systemImage: "minus.circle").font(.caption).foregroundStyle(.secondary)
+            Label(L("Cancelado. Nada foi feito."), systemImage: "minus.circle").font(.caption).foregroundStyle(.secondary)
         default:
             EmptyView()
         }
@@ -93,7 +93,7 @@ struct TuneUpView: View {
             if model.statuses[task] == .running {
                 ProgressView().controlSize(.small)
             } else {
-                Button("Rodar") {
+                Button(L("Rodar")) {
                     if task.confirmation == nil { model.run(task) } else { asking = task }
                 }
                     .buttonStyle(.bordered)

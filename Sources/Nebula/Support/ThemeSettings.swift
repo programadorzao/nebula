@@ -8,9 +8,9 @@ enum ColorSchemeOption: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .dark: return "Escuro"
-        case .light: return "Claro"
-        case .system: return "Igual ao sistema"
+        case .dark: return L("Escuro")
+        case .light: return L("Claro")
+        case .system: return L("Igual ao sistema")
         }
     }
 

@@ -17,8 +17,8 @@ final class LidAngleSensor {
         var explanation: String? {
             switch self {
             case .available: return nil
-            case .missing: return "Este Mac não tem o sensor de ângulo da tampa, então esta opção não funciona aqui."
-            case .denied: return "O macOS não deixou o Nebula ler o sensor da tampa, então esta opção não funciona aqui."
+            case .missing: return L("Este Mac não tem o sensor de ângulo da tampa, então esta opção não funciona aqui.")
+            case .denied: return L("O macOS não deixou o Nebula ler o sensor da tampa, então esta opção não funciona aqui.")
             }
         }
     }

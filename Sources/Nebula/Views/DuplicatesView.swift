@@ -71,7 +71,7 @@ final class DuplicatesViewModel: ObservableObject {
         let id = UUID()
         scanID = id
         isScanning = true
-        scanProgress = "Procurando arquivos…"
+        scanProgress = L("Procurando arquivos…")
         let roots = folders, includeSkipped = includeSkipped
         scanTask = Task {
             // A finder per scan: if a stopped one is stuck on a slow disk, the
@@ -179,7 +179,7 @@ struct StoppableScanView: View {
         VStack(spacing: 14) {
             ScanningOrbView(size: 64)
             Text(text).font(.callout).monospacedDigit().foregroundStyle(.secondary)
-            Button("Parar", action: onStop).keyboardShortcut(.cancelAction)
+            Button(L("Parar"), action: onStop).keyboardShortcut(.cancelAction)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -202,15 +202,15 @@ struct DuplicatesView: View {
             } else if model.groups.isEmpty {
                 EmptyState(
                     systemImage: "doc.on.doc",
-                    title: model.hasScanned && !model.needsScan ? "Nenhum duplicado nessas pastas" : "Procure arquivos repetidos",
+                    title: model.hasScanned && !model.needsScan ? L("Nenhum duplicado nessas pastas") : L("Procure arquivos repetidos"),
                     message: model.folders.isEmpty
-                        ? "Adicione uma ou mais pastas para comparar o conteúdo dos arquivos."
-                        : model.needsScan ? "Clique em Escanear para comparar os arquivos dessas pastas." : model.skippedSummary
+                        ? L("Adicione uma ou mais pastas para comparar o conteúdo dos arquivos.")
+                        : model.needsScan ? L("Clique em Escanear para comparar os arquivos dessas pastas.") : model.skippedSummary
                 ) {
                     if model.folders.isEmpty {
-                        Button("Adicionar pasta…") { model.addFolder() }.buttonStyle(.glassProminent)
+                        Button(L("Adicionar pasta…")) { model.addFolder() }.buttonStyle(.glassProminent)
                     } else if model.needsScan {
-                        Button("Escanear", action: model.startScan).buttonStyle(.glassProminent)
+                        Button(L("Escanear"), action: model.startScan).buttonStyle(.glassProminent)
                     }
                 }
             } else {
@@ -226,7 +226,7 @@ struct DuplicatesView: View {
                                     Divider().padding(.leading, 20)
                                 }
                             } header: {
-                                Text("\(group.files.count) arquivos iguais · \(ByteFormat.string(group.size)) cada")
+                                Text(L("\(group.files.count) arquivos iguais · \(ByteFormat.string(group.size)) cada"))
                                     .pinnedHeader()
                             }
                         }
@@ -240,17 +240,17 @@ struct DuplicatesView: View {
         }
         .removalOverlay(
             isActive: model.isRemoving,
-            title: "Removendo…",
+            title: L("Removendo…"),
             itemName: model.removalItemName,
             step: model.removalStep,
             total: model.removalTotal,
             onCancel: model.cancelRemoval
         )
-        .channelToolbar(title: "Duplicados") {
+        .channelToolbar(title: L("Duplicados")) {
             if model.isScanning {
-                Button(action: model.stopScan) { Label("Parar", systemImage: "stop.fill") }
+                Button(action: model.stopScan) { Label(L("Parar"), systemImage: "stop.fill") }
             } else {
-                Button(action: model.startScan) { Label("Escanear", systemImage: "arrow.clockwise") }
+                Button(action: model.startScan) { Label(L("Escanear"), systemImage: "arrow.clockwise") }
                     .disabled(model.folders.isEmpty || model.isRemoving)
             }
         }
@@ -263,11 +263,11 @@ struct DuplicatesView: View {
             Button(FileRemovalWording.confirmButton(permanently: pending.permanently), role: .destructive) {
                 model.remove(pending.items, permanently: pending.permanently)
             }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { pending in
             Text(pending.message)
         }
-        .alert("Remoção", isPresented: Binding(
+        .alert(L("Remoção"), isPresented: Binding(
             get: { model.resultMessage != nil },
             set: { if !$0 { model.resultMessage = nil } }
         )) {
@@ -280,7 +280,7 @@ struct DuplicatesView: View {
     private var foldersBar: some View {
         HStack {
             if model.folders.isEmpty {
-                Text("Nenhuma pasta. Adicione uma para procurar duplicados.").foregroundStyle(.secondary)
+                Text(L("Nenhuma pasta. Adicione uma para procurar duplicados.")).foregroundStyle(.secondary)
             } else {
                 ScrollView(.horizontal) {
                     // Plain content chips, not glass: these are data (the
@@ -291,7 +291,7 @@ struct DuplicatesView: View {
                                 Text(folder.lastPathComponent)
                                 Button { model.removeFolder(folder) } label: { Image(systemName: "xmark.circle.fill") }
                                     .buttonStyle(.plain)
-                                    .accessibilityLabel("Tirar \(folder.lastPathComponent)")
+                                    .accessibilityLabel(L("Tirar \(folder.lastPathComponent)"))
                             }
                             .help(folder.path)
                             .padding(.horizontal, 8).padding(.vertical, 4)
@@ -301,7 +301,7 @@ struct DuplicatesView: View {
                 }
             }
             Spacer()
-            Button("Adicionar pasta…") { model.addFolder() }
+            Button(L("Adicionar pasta…")) { model.addFolder() }
         }
         .disabled(model.isBusy)
         .padding(.horizontal, 20).padding(.vertical, 10)
@@ -310,19 +310,19 @@ struct DuplicatesView: View {
     private var optionsBar: some View {
         VStack(alignment: .leading, spacing: 6) {
             Group {
-                Toggle("Incluir pacotes e pastas de projetos", isOn: $model.includeSkipped)
+                Toggle(L("Incluir pacotes e pastas de projetos"), isOn: $model.includeSkipped)
                     .toggleStyle(.checkbox)
-                    .help("Procura também dentro de apps, bibliotecas de fotos, node_modules, .git e pastas de build. Apagar arquivos ali pode estragar o app ou o projeto.")
+                    .help(L("Procura também dentro de apps, bibliotecas de fotos, node_modules, .git e pastas de build. Apagar arquivos ali pode estragar o app ou o projeto."))
                 if !model.groups.isEmpty {
                     HStack(spacing: 12) {
-                        Picker("Manter", selection: $model.keepRule) {
+                        Picker(L("Manter"), selection: $model.keepRule) {
                             ForEach(DuplicateKeepRule.allCases) { Text($0.title).tag($0) }
                         }
                         .fixedSize()
                         Spacer()
-                        Button("Marcar cópias") { model.setCopiesSelected(true) }
-                            .help("Marca todos os arquivos, menos o que fica em cada grupo.")
-                        Button("Desmarcar") { model.setCopiesSelected(false) }
+                        Button(L("Marcar cópias")) { model.setCopiesSelected(true) }
+                            .help(L("Marca todos os arquivos, menos o que fica em cada grupo."))
+                        Button(L("Desmarcar")) { model.setCopiesSelected(false) }
                             .disabled(model.removals.isEmpty)
                     }
                 }
@@ -338,7 +338,7 @@ struct DuplicatesView: View {
     }
 
     private var listNote: String? {
-        model.needsScan ? "A lista pode estar desatualizada. Clique em Escanear para atualizar." : model.skippedSummary
+        model.needsScan ? L("A lista pode estar desatualizada. Clique em Escanear para atualizar.") : model.skippedSummary
     }
 
     private func fileRow(_ file: DuplicateFile, in group: DuplicateGroup) -> some View {
@@ -361,16 +361,16 @@ struct DuplicatesView: View {
             .help(file.paths.map(\.path).joined(separator: "\n"))
             Spacer()
             if file.isHardLinked {
-                Text("hard link").font(.caption).foregroundStyle(.secondary)
-                    .help("Este arquivo tem mais de um nome no disco. Apagar este não libera espaço.")
+                Text(L("hard link")).font(.caption).foregroundStyle(.secondary)
+                    .help(L("Este arquivo tem mais de um nome no disco. Apagar este não libera espaço."))
             }
             Text(file.stamp.modified, format: .dateTime.day().month().year())
                 .font(.caption).foregroundStyle(.secondary)
-                .help("Data de modificação")
+                .help(L("Data de modificação"))
             if file.keep {
-                StatusPill(text: "fica", tint: .green).frame(width: 90)
+                StatusPill(text: L("fica"), tint: .green).frame(width: 90)
             } else {
-                Button("Manter este") { model.keep(group: group.id, file: file.id) }
+                Button(L("Manter este")) { model.keep(group: group.id, file: file.id) }
                     .controlSize(.small)
                     .frame(width: 90)
             }
@@ -383,10 +383,10 @@ struct DuplicatesView: View {
         let removals = model.removals
         let size = removals.reduce(0) { $0 + $1.file.size }
         return HStack {
-            Text("Selecionado: \(FileRemovalWording.files(removals.count)), \(ByteFormat.string(size))").foregroundStyle(.secondary)
+            Text(L("Selecionado: \(FileRemovalWording.files(removals.count)), \(ByteFormat.string(size))")).foregroundStyle(.secondary)
             Spacer()
-            Toggle("Apagar para sempre", isOn: $deletePermanently).toggleStyle(.checkbox)
-            Button(deletePermanently ? "Apagar para sempre…" : "Mover para a Lixeira…") {
+            Toggle(L("Apagar para sempre"), isOn: $deletePermanently).toggleStyle(.checkbox)
+            Button(deletePermanently ? L("Apagar para sempre…") : L("Mover para a Lixeira…")) {
                 pending = PendingRemoval(
                     items: removals, size: size,
                     hardLinks: removals.filter(\.file.isHardLinked).count,

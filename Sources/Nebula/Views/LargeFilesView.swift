@@ -155,40 +155,40 @@ struct LargeFilesView: View {
             Divider()
 
             if model.isScanning {
-                StoppableScanView(text: "Procurando na sua pasta pessoal…", onStop: model.stopScan)
+                StoppableScanView(text: L("Procurando na sua pasta pessoal…"), onStop: model.stopScan)
             } else if visible.isEmpty {
                 EmptyState(
                     systemImage: model.hasScanned ? "line.3.horizontal.decrease" : "doc.badge.gearshape",
-                    title: model.hasScanned ? "Nenhum arquivo com esses filtros" : "Procure arquivos grandes",
-                    message: model.hasScanned ? "Diminua o tamanho mínimo ou mude os filtros." : "Procura na sua pasta pessoal. Só lê, nada é apagado."
+                    title: model.hasScanned ? L("Nenhum arquivo com esses filtros") : L("Procure arquivos grandes"),
+                    message: model.hasScanned ? L("Diminua o tamanho mínimo ou mude os filtros.") : L("Procura na sua pasta pessoal. Só lê, nada é apagado.")
                 ) {
-                    if !model.hasScanned { Button("Escanear", action: model.startScan).buttonStyle(.glassProminent) }
+                    if !model.hasScanned { Button(L("Escanear"), action: model.startScan).buttonStyle(.glassProminent) }
                 }
             } else {
                 Table(visible) {
                     TableColumn("") { file in
                         Toggle("", isOn: Binding(get: { file.selected }, set: { _ in model.toggle(file.id) }))
                             .labelsHidden()
-                            .accessibilityLabel("Marcar \(file.url.lastPathComponent)")
+                            .accessibilityLabel(L("Marcar \(file.url.lastPathComponent)"))
                     }.width(24)
-                    TableColumn("Nome") { file in
+                    TableColumn(L("Nome")) { file in
                         HStack(spacing: 8) {
                             AppIconView(url: file.url, size: 18)
                             Text(file.url.lastPathComponent).lineLimit(1).truncationMode(.middle)
                         }
                     }
-                    TableColumn("Caminho") { file in
+                    TableColumn(L("Caminho")) { file in
                         Text(file.url.deletingLastPathComponent().path).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                             .help(file.url.path)
                     }
-                    TableColumn("Tipo") { file in Text(file.kind.title) }
-                    TableColumn("Tamanho") { file in Text(ByteFormat.string(file.size)) }
-                    TableColumn("Último uso") { file in
-                        Text(file.lastUsed.map(RelativeDateFormat.string) ?? "sem registro")
+                    TableColumn(L("Tipo")) { file in Text(file.kind.title) }
+                    TableColumn(L("Tamanho")) { file in Text(ByteFormat.string(file.size)) }
+                    TableColumn(L("Último uso")) { file in
+                        Text(file.lastUsed.map(RelativeDateFormat.string) ?? L("sem registro"))
                             .foregroundStyle(file.lastUsed == nil ? .secondary : .primary)
-                            .help(file.lastUsed == nil ? "O macOS não registrou quando foi aberto. O filtro usa a data de modificação." : "")
+                            .help(file.lastUsed == nil ? L("O macOS não registrou quando foi aberto. O filtro usa a data de modificação.") : "")
                     }
-                    TableColumn("Modificado") { file in Text(RelativeDateFormat.string(file.modified)) }
+                    TableColumn(L("Modificado")) { file in Text(RelativeDateFormat.string(file.modified)) }
                 }
                 .scrollContentBackground(.hidden)
                 .clipped()
@@ -199,17 +199,17 @@ struct LargeFilesView: View {
         }
         .removalOverlay(
             isActive: model.isRemoving,
-            title: "Removendo…",
+            title: L("Removendo…"),
             itemName: model.removalItemName,
             step: model.removalStep,
             total: model.removalTotal,
             onCancel: model.cancelRemoval
         )
-        .channelToolbar(title: "Grandes e Antigos") {
+        .channelToolbar(title: L("Grandes e Antigos")) {
             if model.isScanning {
-                Button(action: model.stopScan) { Label("Parar", systemImage: "stop.fill") }
+                Button(action: model.stopScan) { Label(L("Parar"), systemImage: "stop.fill") }
             } else {
-                Button(action: model.startScan) { Label("Escanear", systemImage: "arrow.clockwise") }
+                Button(action: model.startScan) { Label(L("Escanear"), systemImage: "arrow.clockwise") }
                     .disabled(model.isRemoving)
             }
         }
@@ -223,11 +223,11 @@ struct LargeFilesView: View {
             Button(FileRemovalWording.confirmButton(permanently: pending.permanently), role: .destructive) {
                 model.remove(pending.items, permanently: pending.permanently)
             }
-            Button("Cancelar", role: .cancel) {}
+            Button(L("Cancelar"), role: .cancel) {}
         } message: { pending in
             Text(pending.message)
         }
-        .alert("Remoção", isPresented: Binding(
+        .alert(L("Remoção"), isPresented: Binding(
             get: { model.resultMessage != nil },
             set: { if !$0 { model.resultMessage = nil } }
         )) {
@@ -241,20 +241,20 @@ struct LargeFilesView: View {
     private var filterBar: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Mínimo: \(Int(model.minimumMB)) MB").monospacedDigit()
+                Text(L("Mínimo: \(Int(model.minimumMB)) MB")).monospacedDigit()
                 Slider(value: $model.minimumMB, in: 10...2000, step: 10).frame(width: 180)
-                    .accessibilityLabel("Tamanho mínimo")
+                    .accessibilityLabel(L("Tamanho mínimo"))
                 Spacer()
-                Toggle("Incluir Biblioteca", isOn: $model.filter.includeLibrary)
+                Toggle(L("Incluir Biblioteca"), isOn: $model.filter.includeLibrary)
                     .toggleStyle(.checkbox)
-                    .help("Procura também em ~/Library, onde os apps guardam seus dados. Apagar arquivos ali pode fazer um app perder dados.")
+                    .help(L("Procura também em ~/Library, onde os apps guardam seus dados. Apagar arquivos ali pode fazer um app perder dados."))
             }
             HStack {
-                Picker("Idade", selection: $model.filter.age) {
+                Picker(L("Idade"), selection: $model.filter.age) {
                     ForEach(LargeFileAgeFilter.allCases) { Text($0.title).tag($0) }
                 }.frame(width: 200)
-                Picker("Tipo", selection: $model.filter.kind) {
-                    Text("Todos os tipos").tag(FileKind?.none)
+                Picker(L("Tipo"), selection: $model.filter.kind) {
+                    Text(L("Todos os tipos")).tag(FileKind?.none)
                     ForEach(FileKind.allCases) { Text($0.title).tag(FileKind?.some($0)) }
                 }.frame(width: 200)
                 Spacer()
@@ -272,17 +272,17 @@ struct LargeFilesView: View {
         let hidden = model.files.filter(\.selected).count - selected.count
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(FileRemovalWording.files(visible.count)) · Selecionado: \(selected.count), \(ByteFormat.string(size))")
+                Text(L("\(FileRemovalWording.files(visible.count)) · Selecionado: \(selected.count), \(ByteFormat.string(size))"))
                     .font(.callout)
                 if hidden > 0 {
-                    Text("\(hidden) \(hidden == 1 ? "marcado está escondido" : "marcados estão escondidos") pelos filtros e não \(hidden == 1 ? "será removido" : "serão removidos").")
+                    Text(L("\(hidden) \(hidden == 1 ? L("marcado está escondido") : L("marcados estão escondidos")) pelos filtros e não \(hidden == 1 ? L("será removido") : L("serão removidos"))."))
                         .font(.caption)
                 }
             }
             .foregroundStyle(.secondary)
             Spacer()
-            Toggle("Apagar para sempre", isOn: $deletePermanently).toggleStyle(.checkbox)
-            Button(deletePermanently ? "Apagar para sempre…" : "Mover para a Lixeira…") {
+            Toggle(L("Apagar para sempre"), isOn: $deletePermanently).toggleStyle(.checkbox)
+            Button(deletePermanently ? L("Apagar para sempre…") : L("Mover para a Lixeira…")) {
                 pending = PendingRemoval(
                     items: selected, size: size,
                     hardLinks: selected.filter(\.isHardLinked).count,

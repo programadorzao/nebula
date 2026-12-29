@@ -18,6 +18,7 @@ enum SharedStore {
 
     private enum Key {
         static let accent = "accentRGBA"
+        static let language = "language"
         static let rules = "appliedPowerRules"
         static let skips = "appliedPowerSkips"
         static let awakeActive = "awakeActive"
@@ -96,6 +97,18 @@ enum SharedStore {
     }
 
     // MARK: Theme
+
+    static func saveLanguage(_ language: Language) {
+        defaults?.set(language.rawValue, forKey: Key.language)
+    }
+
+    /// The widgets are another process, with settings of their own: they use
+    /// what the app is using, and follow the Mac until it has said so.
+    static func useSavedLanguage() { Language.current = savedLanguage() ?? .preferred() }
+
+    static func savedLanguage() -> Language? {
+        defaults?.string(forKey: Key.language).flatMap(Language.init(rawValue:))
+    }
 
     static func saveAccent(_ rgba: [Double]) {
         defaults?.set(rgba, forKey: Key.accent)

@@ -17,17 +17,17 @@ enum PowerEventKind: String, CaseIterable, Identifiable, Codable {
 
     var title: String {
         switch self {
-        case .wakeOrPowerOn: return "Ligar/Acordar"
-        case .sleepNow: return "Dormir"
-        case .shutdown: return "Desligar"
+        case .wakeOrPowerOn: return L("Ligar/Acordar")
+        case .sleepNow: return L("Dormir")
+        case .shutdown: return L("Desligar", in: "agenda")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .wakeOrPowerOn: return "Liga ou acorda e deixa a tela acesa por 15 min."
-        case .sleepNow: return "Coloca o Mac pra dormir, sem desligar de verdade."
-        case .shutdown: return "Desliga o Mac por completo."
+        case .wakeOrPowerOn: return L("Liga ou acorda e deixa a tela acesa por 15 min.")
+        case .sleepNow: return L("Coloca o Mac pra dormir, sem desligar de verdade.")
+        case .shutdown: return L("Desliga o Mac por completo.")
         }
     }
 
@@ -70,27 +70,21 @@ enum Weekday: Int, CaseIterable, Identifiable, Codable {
     /// launchd counts from Sunday = 0 to Saturday = 6.
     var launchdNumber: Int { self == .sunday ? 0 : rawValue + 1 }
 
-    var shortTitle: String {
-        switch self {
-        case .monday: return "S"
-        case .tuesday: return "T"
-        case .wednesday: return "Q"
-        case .thursday: return "Q"
-        case .friday: return "S"
-        case .saturday: return "S"
-        case .sunday: return "D"
-        }
-    }
+    /// English writes it with a capital even in the middle of a sentence.
+    var titleInSentence: String { Language.current == .portuguese ? fullTitle.lowercased() : fullTitle }
+
+    /// The day's initial: "S" of Segunda, "M" of Monday.
+    var shortTitle: String { String(fullTitle.prefix(1)) }
 
     var fullTitle: String {
         switch self {
-        case .monday: return "Segunda"
-        case .tuesday: return "Terça"
-        case .wednesday: return "Quarta"
-        case .thursday: return "Quinta"
-        case .friday: return "Sexta"
-        case .saturday: return "Sábado"
-        case .sunday: return "Domingo"
+        case .monday: return L("Segunda")
+        case .tuesday: return L("Terça")
+        case .wednesday: return L("Quarta")
+        case .thursday: return L("Quinta")
+        case .friday: return L("Sexta")
+        case .saturday: return L("Sábado")
+        case .sunday: return L("Domingo")
         }
     }
 
@@ -111,9 +105,9 @@ enum Weekday: Int, CaseIterable, Identifiable, Codable {
     static let weekend: Set<Weekday> = [.saturday, .sunday]
 
     static func summary(_ days: Set<Weekday>) -> String {
-        if days.count == 7 { return "todos os dias" }
-        if days == weekdays { return "dias úteis" }
-        if days == weekend { return "fim de semana" }
+        if days.count == 7 { return L("todos os dias") }
+        if days == weekdays { return L("dias úteis") }
+        if days == weekend { return L("fim de semana") }
         return Weekday.allCases.filter { days.contains($0) }.map { String($0.fullTitle.prefix(3)) }.joined(separator: ", ")
     }
 }
@@ -156,12 +150,12 @@ struct PowerRuleConflict: Identifiable, Equatable {
                 if a.kind == b.kind {
                     guard a.days == b.days else { continue }
                     found.append(PowerRuleConflict(first: a.id, second: b.id,
-                        message: "A regra \(a.kind.title) às \(a.timeText) (\(Weekday.summary(a.days))) está repetida."))
+                        message: L("A regra \(a.kind.title) às \(a.timeText) (\(Weekday.summary(a.days))) está repetida.")))
                 } else {
                     let shared = a.days.intersection(b.days)
                     guard !shared.isEmpty else { continue }
                     found.append(PowerRuleConflict(first: a.id, second: b.id,
-                        message: "\(a.kind.title) e \(b.kind.title) estão no mesmo horário: \(a.timeText) (\(Weekday.summary(shared)))."))
+                        message: L("\(a.kind.title) e \(b.kind.title) estão no mesmo horário: \(a.timeText) (\(Weekday.summary(shared))).")))
                 }
             }
         }
@@ -219,18 +213,18 @@ struct CalendarDay: Hashable, Codable, Comparable {
 enum BrazilianHolidays {
     static func inYear(_ year: Int) -> [(day: CalendarDay, name: String)] {
         let fixed: [(Int, Int, String)] = [
-            (1, 1, "Confraternização Universal"),
-            (4, 21, "Tiradentes"),
-            (5, 1, "Dia do Trabalho"),
-            (9, 7, "Independência"),
-            (10, 12, "Nossa Senhora Aparecida"),
-            (11, 2, "Finados"),
-            (11, 15, "Proclamação da República"),
-            (11, 20, "Consciência Negra"),
-            (12, 25, "Natal"),
+            (1, 1, L("Confraternização Universal")),
+            (4, 21, L("Tiradentes")),
+            (5, 1, L("Dia do Trabalho")),
+            (9, 7, L("Independência")),
+            (10, 12, L("Nossa Senhora Aparecida")),
+            (11, 2, L("Finados")),
+            (11, 15, L("Proclamação da República")),
+            (11, 20, L("Consciência Negra")),
+            (12, 25, L("Natal")),
         ]
         var days = fixed.map { (day: CalendarDay(year: year, month: $0.0, day: $0.1), name: $0.2) }
-        days.append((easter(year).adding(days: -2), "Sexta-feira Santa"))
+        days.append((easter(year).adding(days: -2), L("Sexta-feira Santa")))
         return days.sorted { $0.day < $1.day }
     }
 

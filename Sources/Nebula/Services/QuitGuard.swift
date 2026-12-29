@@ -52,8 +52,8 @@ final class QuitGuard {
         let alert = NSAlert()
         alert.messageText = question.title
         alert.informativeText = question.detail
-        alert.addButton(withTitle: "Sair")
-        alert.addButton(withTitle: "Cancelar").keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: L("Sair"))
+        alert.addButton(withTitle: L("Cancelar")).keyEquivalent = "\u{1b}"
         // Lets a logout go through while the question is on screen.
         alert.window.preventsApplicationTerminationWhenModal = false
         if ProtectionCenter.shared.isLocked {
@@ -100,13 +100,13 @@ struct QuitQuestion: Equatable {
     static func about(session: AwakeSession?, locked: Set<LockComponent>, now: Date, calendar: Calendar = .current) -> QuitQuestion? {
         var stops: [String] = []
         if let session, !session.isOver(at: now) {
-            let limit = session.endsAt.map { "ia até \(ShortWhen.text($0, now: now, calendar: calendar))" } ?? "estava sem limite"
-            stops.append("O Manter acordado para (\(limit)) e o Mac volta a dormir normalmente.")
+            let limit = session.endsAt.map { L("ia até \(ShortWhen.text($0, now: now, calendar: calendar))") } ?? L("estava sem limite")
+            stops.append(L("O Manter acordado para (\(limit)) e o Mac volta a dormir normalmente."))
         }
         if !locked.isEmpty {
-            stops.append("O bloqueio termina (\(LockPlan.title(locked))) e tudo volta a funcionar.")
+            stops.append(L("O bloqueio termina (\(LockPlan.title(locked))) e tudo volta a funcionar."))
         }
         guard !stops.isEmpty else { return nil }
-        return QuitQuestion(title: "Sair do Nebula?", detail: stops.joined(separator: "\n\n"))
+        return QuitQuestion(title: L("Sair do Nebula?"), detail: stops.joined(separator: "\n\n"))
     }
 }

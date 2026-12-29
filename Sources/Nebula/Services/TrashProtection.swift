@@ -30,28 +30,28 @@ enum TrashProtection {
         func isOrInside(_ tree: String) -> Bool { path == tree || path.hasPrefix(tree + "/") }
 
         let parts = path.split(separator: "/").map(String.init)
-        if parts.count <= 1 { return "Pasta principal do disco" }
-        if parts.count == 2 && parts[0] == "volumes" { return "É um disco inteiro" }
-        if systemTrees.contains(where: isOrInside) { return "O macOS ou o Nebula precisam deste item" }
-        if isOrInside(appBundle) || appBundle.hasPrefix(path + "/") { return "O Nebula está aqui dentro" }
+        if parts.count <= 1 { return L("Pasta principal do disco") }
+        if parts.count == 2 && parts[0] == "volumes" { return L("É um disco inteiro") }
+        if systemTrees.contains(where: isOrInside) { return L("O macOS ou o Nebula precisam deste item") }
+        if isOrInside(appBundle) || appBundle.hasPrefix(path + "/") { return L("O Nebula está aqui dentro") }
 
         // Applies to every user's home, not just this one's.
         var insideHome: String?
         if isOrInside(home) { insideHome = String(path.dropFirst(home.count + 1)) }
         else if parts[0] == "users" { insideHome = parts.dropFirst(2).joined(separator: "/") }
         if let inside = insideHome {
-            if inside.isEmpty { return "É a pasta pessoal de um usuário" }
-            if homeFolders.contains(inside) { return "Pasta padrão do macOS: dá para remover o que está dentro dela" }
+            if inside.isEmpty { return L("É a pasta pessoal de um usuário") }
+            if homeFolders.contains(inside) { return L("Pasta padrão do macOS: dá para remover o que está dentro dela") }
             if homeTrees.contains(where: { inside == $0 || inside.hasPrefix($0 + "/") }) {
-                return "Guarda chaves, senhas ou configurações"
+                return L("Guarda chaves, senhas ou configurações")
             }
-            if inside == ".trash" || inside.hasPrefix(".trash/") { return "Já está na Lixeira" }
+            if inside == ".trash" || inside.hasPrefix(".trash/") { return L("Já está na Lixeira") }
         }
-        if parts.contains(".trashes") { return "Já está na Lixeira" }
-        if path.hasSuffix(".keychain-db") || path.hasSuffix(".keychain") { return "Guarda chaves, senhas ou configurações" }
+        if parts.contains(".trashes") { return L("Já está na Lixeira") }
+        if path.hasSuffix(".keychain-db") || path.hasSuffix(".keychain") { return L("Guarda chaves, senhas ou configurações") }
 
         let inPackage = insidePackage || parts.dropLast().contains { packageExtensions.contains(($0 as NSString).pathExtension) }
-        if inPackage { return "Faz parte de um app ou pacote: remover só um pedaço estraga o resto" }
+        if inPackage { return L("Faz parte de um app ou pacote: remover só um pedaço estraga o resto") }
         return nil
     }
 

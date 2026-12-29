@@ -6,9 +6,9 @@ struct AwakeView: View {
     @ObservedObject private var schedule = PowerScheduleManager.shared
     @State private var untilTime = Calendar.current.date(byAdding: .hour, value: 2, to: Date()) ?? Date()
 
-    private let presets: [(label: String, minutes: Int?)] = [
-        ("15 min", 15), ("30 min", 30), ("1 h", 60), ("2 h", 120), ("4 h", 240), ("Sem limite", nil),
-    ]
+    private var presets: [(label: String, minutes: Int?)] { [
+        ("15 min", 15), ("30 min", 30), ("1 h", 60), ("2 h", 120), ("4 h", 240), (L("Sem limite"), nil),
+    ] }
 
     var body: some View {
         ChannelPage {
@@ -21,7 +21,7 @@ struct AwakeView: View {
                 optionsCard
                 if awake.hasBattery { batteryCard }
         }
-        .channelToolbar(title: "Manter acordado", subtitle: "Impede o Mac de dormir enquanto você precisa.")
+        .channelToolbar(title: L("Manter acordado"), subtitle: L("Impede o Mac de dormir enquanto você precisa."))
         .task {
             // The minutes after a scheduled wake belong to another process,
             // which doesn't tell anyone when it starts.
@@ -45,7 +45,7 @@ struct AwakeView: View {
                     .foregroundStyle(awake.noticeIsGoodNews ? .green : .orange)
                 Text(text).font(.callout)
                 Spacer()
-                Button("Entendi") { awake.dismissNotice() }.buttonStyle(.bordered)
+                Button(L("Entendi")) { awake.dismissNotice() }.buttonStyle(.bordered)
             }
         }
     }
@@ -57,7 +57,7 @@ struct AwakeView: View {
                 Image(systemName: "sunrise").foregroundStyle(theme.accentText)
                 Text(Self.scheduledText(wake)).font(.callout)
                 Spacer()
-                Button("Encerrar") { awake.endScheduledWake() }.buttonStyle(.bordered)
+                Button(L("Encerrar")) { awake.endScheduledWake() }.buttonStyle(.bordered)
             }
         }
     }
@@ -75,24 +75,24 @@ struct AwakeView: View {
                 .filter { CalendarDay($0.date) == day && $0.date != event.date }
             card {
                 Label {
-                    Text("Mesmo acordado, o Mac vai \(event.kind.title.lowercased()) \(Self.whenText(event.date)), pela regra do Agendamento.")
+                    Text(L("Mesmo acordado, o Mac vai \(event.kind.title.lowercased()) \(Self.whenText(event.date)), pela regra do Agendamento."))
                         .font(.callout.weight(.medium))
                 } icon: {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
                 HStack(spacing: 10) {
                     if let end = AwakeSession.endBefore(event.date, now: now) {
-                        Button("Terminar antes") { awake.end(by: end) }
-                            .help("A sessão passa a acabar às \(Self.timeText(end)).")
+                        Button(L("Terminar antes")) { awake.end(by: end) }
+                            .help(L("A sessão passa a acabar às \(Self.timeText(end))."))
                     }
-                    Button("Pular nesse dia (pede senha)") { schedule.skipNow(day) }
+                    Button(L("Pular nesse dia (pede senha)")) { schedule.skipNow(day) }
                         .disabled(schedule.isApplying)
                     if schedule.isApplying { ProgressView().controlSize(.small) }
                 }
                 .buttonStyle(.bordered)
                 Text(others.isEmpty
-                     ? "Pular vale para o dia inteiro: nenhuma regra roda nele."
-                     : "Pular vale para o dia inteiro. Também não roda: \(others.map { "\($0.kind.title) às \(Self.timeText($0.date))" }.joined(separator: ", ")).")
+                     ? L("Pular vale para o dia inteiro: nenhuma regra roda nele.")
+                     : L("Pular vale para o dia inteiro. Também não roda: \(others.map { L("\($0.kind.title) às \(Self.timeText($0.date))") }.joined(separator: ", "))."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if let error = schedule.lastError {
@@ -106,7 +106,7 @@ struct AwakeView: View {
 
     private var hero: some View {
         let text = heroText
-        return HeroCard(eyebrow: awake.isActive || awake.scheduledWake != nil ? "Acordado" : "Desligado",
+        return HeroCard(eyebrow: awake.isActive || awake.scheduledWake != nil ? L("Acordado") : L("Desligado"),
                         title: text.title, details: text.details, info: .awake(hasBattery: awake.hasBattery)) {
             Button {
                 if awake.isActive { awake.stop() } else { awake.start(minutes: nil) }
@@ -126,31 +126,31 @@ struct AwakeView: View {
                 .contentShape(Circle())
             }
             .buttonStyle(.plain)
-            .help(awake.isActive ? "Desligar" : "Manter acordado sem limite")
-            .accessibilityLabel(awake.isActive ? "Desligar" : "Manter acordado sem limite")
+            .help(awake.isActive ? L("Desligar") : L("Manter acordado sem limite"))
+            .accessibilityLabel(awake.isActive ? L("Desligar") : L("Manter acordado sem limite"))
         } trailing: {
             if awake.isActive {
-                Button("Desligar") { awake.stop() }.buttonStyle(HeroButtonStyle())
+                Button(L("Desligar")) { awake.stop() }.buttonStyle(HeroButtonStyle())
             } else if awake.scheduledWake != nil {
-                Button("Encerrar") { awake.endScheduledWake() }.buttonStyle(HeroButtonStyle())
+                Button(L("Encerrar")) { awake.endScheduledWake() }.buttonStyle(HeroButtonStyle())
             }
         }
     }
 
     private var heroText: (title: Text, details: [String]) {
         if let process = awake.process {
-            let details = [awake.endsAt.map { "no máximo até \(Self.shortWhenText($0))" },
+            let details = [awake.endsAt.map { L("no máximo até \(Self.shortWhenText($0))") },
                            awake.screenMode.statusText(externalScreenAvailable: awake.externalScreenAvailable)] as [String?]
             return (Text(process.label.prefix(1).uppercased() + process.label.dropFirst()), [details.compactMap { $0 }.joined(separator: " · ")])
         }
         if let endsAt = awake.endsAt, let countdown = awake.session?.countdown(at: Date()) {
-            return (Text(timerInterval: countdown, countsDown: true), [(["até \(Self.shortWhenText(endsAt))"] + sessionDetails).joined(separator: " · ")])
+            return (Text(timerInterval: countdown, countsDown: true), [([L("até \(Self.shortWhenText(endsAt))")] + sessionDetails).joined(separator: " · ")])
         }
-        if awake.isActive { return (Text("Sem limite"), [(["Até você desligar"] + sessionDetails).joined(separator: " · ")]) }
+        if awake.isActive { return (Text(L("Sem limite")), [([L("Até você desligar")] + sessionDetails).joined(separator: " · ")]) }
         if let wake = awake.scheduledWake {
-            return (Text(Self.scheduledText(wake)), ["Depois disso, o Mac volta a dormir normalmente."])
+            return (Text(Self.scheduledText(wake)), [L("Depois disso, o Mac volta a dormir normalmente.")])
         }
-        return (Text("O Mac dorme normalmente"), ["Escolha um tempo abaixo, ou toque na xícara."])
+        return (Text(L("O Mac dorme normalmente")), [L("Escolha um tempo abaixo, ou toque na xícara.")])
     }
 
     private var sessionDetails: [String] {
@@ -165,7 +165,7 @@ struct AwakeView: View {
 
     private var durationCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionTitle("Por quanto tempo", info: .duration)
+            SectionTitle(L("Por quanto tempo"), info: .duration)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: presets.count), spacing: 10) {
                 ForEach(presets, id: \.label) { preset in
@@ -186,20 +186,20 @@ struct AwakeView: View {
             }
 
             HStack(spacing: 10) {
-                Text("Até às").font(.callout)
+                Text(L("Até às")).font(.callout)
                 DatePicker("", selection: $untilTime, displayedComponents: .hourAndMinute)
                     .labelsHidden()
                     .datePickerStyle(.compact)
                     .frame(width: 100)
                 // Redrawn as time passes: "hoje" turns into "amanhã" by itself.
                 TimelineView(.periodic(from: .now, by: 15)) { _ in
-                    Button("Manter até \(Self.whenText(Self.nextOccurrence(of: untilTime)))") {
+                    Button(L("Manter até \(Self.whenText(Self.nextOccurrence(of: untilTime)))")) {
                         awake.start(until: Self.nextOccurrence(of: untilTime))
                     }
                 }
                 .buttonStyle(.bordered)
                 if awake.choice == .until, let endsAt = awake.endsAt {
-                    Label("Marcado: \(Self.shortWhenText(endsAt))", systemImage: "checkmark.circle.fill")
+                    Label(L("Marcado: \(Self.shortWhenText(endsAt))"), systemImage: "checkmark.circle.fill")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -213,7 +213,7 @@ struct AwakeView: View {
 
     private var optionsCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            SectionTitle("Telas", info: .screens)
+            SectionTitle(L("Telas"), info: .screens)
 
             HStack(spacing: 10) {
                 ForEach(AwakeScreenMode.allCases) { mode in
@@ -245,17 +245,17 @@ struct AwakeView: View {
                 .foregroundStyle(.secondary)
 
             if awake.screenMode == .externalOnly && !awake.externalScreenAvailable {
-                Label("Conecte uma segunda tela (com a tampa aberta) para apagar só a tela do Mac. Sem ela, as telas ficam ligadas.",
+                Label(L("Conecte uma segunda tela (com a tampa aberta) para apagar só a tela do Mac. Sem ela, as telas ficam ligadas."),
                       systemImage: "exclamationmark.triangle.fill")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
             if awake.screenMode == .mayTurnOff {
-                Button("Apagar telas agora", systemImage: "moon.fill") { awake.turnScreensOffNow() }
+                Button(L("Apagar telas agora"), systemImage: "moon.fill") { awake.turnScreensOffNow() }
                     .buttonStyle(.bordered)
                     .disabled(!awake.isActive)
-                    .help(awake.isActive ? "O Mac continua acordado. Mexa no mouse ou no teclado para acender." : "Ligue o Manter acordado antes.")
+                    .help(awake.isActive ? L("O Mac continua acordado. Mexa no mouse ou no teclado para acender.") : L("Ligue o Manter acordado antes."))
             }
         }
         .nebulaCard()
@@ -267,7 +267,7 @@ struct AwakeView: View {
         card {
             HStack(spacing: 10) {
                 Image(systemName: "battery.25percent").foregroundStyle(theme.accentText)
-                Text("Parar quando a bateria chegar a")
+                Text(L("Parar quando a bateria chegar a"))
                 Picker("", selection: $awake.lowBattery.percent) {
                     ForEach(LowBatteryRule.choices, id: \.self) { Text("\($0)%").tag($0) }
                 }
@@ -276,7 +276,7 @@ struct AwakeView: View {
                 .disabled(!awake.lowBattery.enabled)
                 InfoButton(info: .lowBattery)
                 Spacer()
-                Toggle("Parar com bateria fraca", isOn: $awake.lowBattery.enabled).labelsHidden().toggleStyle(.switch)
+                Toggle(L("Parar com bateria fraca"), isOn: $awake.lowBattery.enabled).labelsHidden().toggleStyle(.switch)
             }
             .font(.callout)
         }
@@ -291,32 +291,27 @@ struct AwakeView: View {
 
     private static func scheduledText(_ wake: ScheduledWake) -> String {
         // The process can outlive its own timeout if the Mac slept meanwhile.
-        wake.endsAt > Date() ? "Acordado pelo agendamento até \(timeText(wake.endsAt))" : "Acordado pelo agendamento"
+        wake.endsAt > Date() ? L("Acordado pelo agendamento até \(timeText(wake.endsAt))") : L("Acordado pelo agendamento")
     }
 
     /// "hoje às 22:00", "amanhã às 07:00", "sex. 02/01 às 07:00"
     private static func whenText(_ date: Date) -> String {
-        "\(dayText(date) ?? "hoje") às \(timeText(date))"
+        L("\(dayText(date) ?? L("hoje")) às \(timeText(date))")
     }
 
     /// Same, without saying "hoje".
     private static func shortWhenText(_ date: Date) -> String {
-        dayText(date).map { "\($0) às \(timeText(date))" } ?? timeText(date)
+        dayText(date).map { L("\($0) às \(timeText(date))") } ?? timeText(date)
     }
 
     /// nil for today.
     private static func dayText(_ date: Date) -> String? {
         if Calendar.current.isDateInToday(date) { return nil }
-        if Calendar.current.isDateInTomorrow(date) { return "amanhã" }
-        let f = DateFormatter()
-        f.locale = Locale(identifier: "pt_BR")
-        f.dateFormat = "EEE dd/MM"
-        return f.string(from: date)
+        if Calendar.current.isDateInTomorrow(date) { return L("amanhã") }
+        return LocalDate.text(date, "EEE dd/MM")
     }
 
     private static func timeText(_ date: Date) -> String {
-        let f = DateFormatter()
-        f.dateFormat = "HH:mm"
-        return f.string(from: date)
+        return LocalDate.clock(date)
     }
 }

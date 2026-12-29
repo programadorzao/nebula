@@ -9,19 +9,19 @@ enum LockMode: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .keyboard: return "Teclado"
-        case .mouse: return "Mouse"
-        case .screen: return "Tela"
-        case .all: return "Geral"
+        case .keyboard: return L("Teclado")
+        case .mouse: return L("Mouse")
+        case .screen: return L("Tela")
+        case .all: return L("Geral")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .keyboard: return "Nenhuma tecla faz efeito — limpe o teclado à vontade."
-        case .mouse: return "Cliques e movimento do mouse não fazem nada."
-        case .screen: return "Escurece a tela, sem bloquear nem desligar o Mac."
-        case .all: return "Teclado, mouse e tela ao mesmo tempo."
+        case .keyboard: return L("Nenhuma tecla faz efeito — limpe o teclado à vontade.")
+        case .mouse: return L("Cliques e movimento do mouse não fazem nada.")
+        case .screen: return L("Escurece a tela, sem bloquear nem desligar o Mac.")
+        case .all: return L("Teclado, mouse e tela ao mesmo tempo.")
         }
     }
 

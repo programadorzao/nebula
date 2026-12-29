@@ -8,7 +8,7 @@ enum LockCountdown {
     /// without one.
     static func status(lockedAt: Date, endsAt: Date?, now: Date) -> String {
         let text = clock(lockedAt: lockedAt, endsAt: endsAt, now: now)
-        return endsAt == nil ? "Bloqueado há \(text)" : "Desbloqueia sozinho em \(text)"
+        return endsAt == nil ? L("Bloqueado há \(text)") : L("Desbloqueia sozinho em \(text)")
     }
 
     static func clock(lockedAt: Date, endsAt: Date?, now: Date) -> String {
@@ -98,23 +98,23 @@ enum LockPlan {
 
     static func exitText(_ components: Set<LockComponent>, hasTimeLimit: Bool) -> String {
         let combo = "⌃⌥⌘Esc (Control + Option + Command + Esc)"
-        let wait = hasTimeLimit ? ", ou espere o tempo acabar" : ""
+        let wait = hasTimeLimit ? L(", ou espere o tempo acabar") : ""
         return offersButton(components)
-            ? "Para sair, clique em Desbloquear ou aperte \(combo)\(wait)."
-            : "O mouse está bloqueado. Para sair, aperte \(combo)\(wait)."
+            ? L("Para sair, clique em Desbloquear ou aperte \(combo)\(wait).")
+            : L("O mouse está bloqueado. Para sair, aperte \(combo)\(wait).")
     }
 
     static func title(_ components: Set<LockComponent>) -> String {
-        let names = [(LockComponent.keyboard, "Teclado"), (.mouse, "Mouse"), (.screen, "Tela")]
+        let names = [(LockComponent.keyboard, L("Teclado")), (.mouse, L("Mouse")), (.screen, L("Tela"))]
             .filter { components.contains($0.0) }.map(\.1)
         switch names.count {
-        case 0: return "Bloqueado"
-        case 1: return names[0] + (components.contains(.screen) ? " bloqueada" : " bloqueado")
-        default: return names.joined(separator: " + ") + " bloqueados"
+        case 0: return L("Bloqueado")
+        case 1: return names[0] + (components.contains(.screen) ? L(" bloqueada") : L(" bloqueado"))
+        default: return names.joined(separator: " + ") + L(" bloqueados")
         }
     }
 
-    static let secureInputWarning = "Um campo de senha está ativo em algum app: as teclas podem passar e o atalho pode não responder."
+    static var secureInputWarning: String { L("Um campo de senha está ativo em algum app: as teclas podem passar e o atalho pode não responder.") }
 }
 
 enum LockStep: Equatable {
@@ -124,10 +124,10 @@ enum LockStep: Equatable {
 
     var title: String {
         switch self {
-        case .keyboard: return "o bloqueio do teclado"
-        case .mouse: return "o bloqueio do mouse"
-        case .screen: return "a tela preta"
-        case .exitShortcut: return "o atalho de saída ⌃⌥⌘Esc"
+        case .keyboard: return L("o bloqueio do teclado")
+        case .mouse: return L("o bloqueio do mouse")
+        case .screen: return L("a tela preta")
+        case .exitShortcut: return L("o atalho de saída ⌃⌥⌘Esc")
         }
     }
 }
@@ -141,23 +141,23 @@ enum LockNotice: Equatable {
 
     var title: String {
         switch self {
-        case .missingPermission: return "Falta a permissão de Acessibilidade"
-        case .secureInput: return "O teclado não pode ser bloqueado agora"
-        case .failed: return "O bloqueio não começou"
-        case .permissionLost: return "O bloqueio foi encerrado"
+        case .missingPermission: return L("Falta a permissão de Acessibilidade")
+        case .secureInput: return L("O teclado não pode ser bloqueado agora")
+        case .failed: return L("O bloqueio não começou")
+        case .permissionLost: return L("O bloqueio foi encerrado")
         }
     }
 
     var detail: String {
         switch self {
         case .missingPermission:
-            return "Sem ela, o macOS não deixa bloquear o teclado nem o mouse. Nada foi bloqueado."
+            return L("Sem ela, o macOS não deixa bloquear o teclado nem o mouse. Nada foi bloqueado.")
         case .secureInput:
-            return "Um campo de senha está ativo em algum app, e o macOS manda essas teclas direto para ele. Feche o campo de senha e tente de novo. No Terminal, confira se \"Entrada Segura do Teclado\" está desligada."
+            return L("Um campo de senha está ativo em algum app, e o macOS manda essas teclas direto para ele. Feche o campo de senha e tente de novo. No Terminal, confira se \"Entrada Segura do Teclado\" está desligada.")
         case .failed(let step):
-            return "Não deu para iniciar \(step.title), então tudo foi desfeito e nada ficou bloqueado. Confira a permissão de Acessibilidade; se ela já estiver ligada, desligue e ligue de novo."
+            return L("Não deu para iniciar \(step.title), então tudo foi desfeito e nada ficou bloqueado. Confira a permissão de Acessibilidade; se ela já estiver ligada, desligue e ligue de novo.")
         case .permissionLost:
-            return "A permissão de Acessibilidade foi retirada durante o bloqueio, então tudo foi liberado."
+            return L("A permissão de Acessibilidade foi retirada durante o bloqueio, então tudo foi liberado.")
         }
     }
 }

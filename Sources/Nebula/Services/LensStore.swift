@@ -104,7 +104,7 @@ final class LensStore: ObservableObject {
     @discardableResult
     func apply(_ sizes: [String: Int64], at key: String, generation: Int) -> Bool {
         guard generation == self.generation, var level = levels[key] else { return false }
-        for i in level.nodes.indices where level.nodes[i].title == nil {
+        for i in level.nodes.indices where !level.nodes[i].isRest {
             let path = level.nodes[i].url.path
             // The cache is more current: a removal may have come in between.
             if let size = sizes[path] { level.nodes[i].size = cache.size(of: path) ?? size }
@@ -137,11 +137,11 @@ final class LensStore: ObservableObject {
         guard let level = levels["/"], level.pending == 0, !level.nodes.isEmpty,
               let used = await Task.detached(operation: { LensScanner.usedOnStartupDisk() }).value,
               generation == self.generation, var level = levels["/"] else { return }
-        level.nodes.removeAll { $0.title != nil }
+        level.nodes.removeAll(where: \.isRest)
         let rest = used - level.nodes.reduce(Int64(0)) { $0 + max(0, $1.size) }
         if rest > 500_000_000 {
             level.nodes.append(LensNode(url: URL(fileURLWithPath: "/System/Volumes"), size: rest, isDirectory: false,
-                                        title: "Sistema, snapshots e itens protegidos"))
+                                        isRest: true))
         }
         level.nodes = Self.sorted(level.nodes)
         levels["/"] = level
@@ -172,7 +172,7 @@ final class LensStore: ObservableObject {
         var updated = levels
         for key in levels.keys {
             if PathTree.isInside(key, any: gone) { updated[key] = nil; stopMeasuring(key) }
-            else { updated[key]?.nodes.removeAll { $0.title == nil && gone.contains($0.url.path) } }
+            else { updated[key]?.nodes.removeAll { !$0.isRest && gone.contains($0.url.path) } }
         }
         levels = updated
         syncLevels()
@@ -206,7 +206,7 @@ final class LensStore: ObservableObject {
     private func knownSize(_ path: String) -> Int64? {
         if let size = cache.size(of: path) { return size }
         guard let parent = PathTree.parents(of: path).first,
-              let node = levels[parent]?.nodes.first(where: { $0.title == nil && $0.url.path == path }), node.isMeasured else { return nil }
+              let node = levels[parent]?.nodes.first(where: { !$0.isRest && $0.url.path == path }), node.isMeasured else { return nil }
         return node.size
     }
 
@@ -248,7 +248,7 @@ final class LensStore: ObservableObject {
         var updated = levels
         for (key, level) in levels {
             var nodes = level.nodes
-            for i in nodes.indices where nodes[i].isDirectory && nodes[i].title == nil && nodes[i].isMeasured {
+            for i in nodes.indices where nodes[i].isDirectory && !nodes[i].isRest && nodes[i].isMeasured {
                 if let size = cache.size(of: nodes[i].url.path) { nodes[i].size = size }
             }
             updated[key]?.nodes = Self.sorted(nodes)
